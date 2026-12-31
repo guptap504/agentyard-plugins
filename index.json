@@ -54,6 +54,7 @@
           "at": "files/ddc2d6ee11cbe21058f47e2198ceee04175e626614331d7eb98398297f108248.lua"
         }
       ],
+      "folder": "google",
       "connector": {
         "hosts": [
           "gmail.googleapis.com"
@@ -94,6 +95,7 @@
           "at": "files/75c24aa106fcac9f15fae0095ad9bf03af98bdb718c414793430ac7148f232a6.lua"
         }
       ],
+      "folder": "google",
       "connector": {
         "hosts": [
           "www.googleapis.com"
@@ -152,6 +154,7 @@
           "at": "files/4b3d8044ae428ea67c802fa8bda74898cce318b7ab83f43bc73dad9d0d55548c.lua"
         }
       ],
+      "folder": "google",
       "connector": {
         "hosts": [
           "docs.googleapis.com"
@@ -198,6 +201,7 @@
           "at": "files/c45c984dd909918644867913489d917ef15f802f2dd5d31e610191aa2981f5bc.lua"
         }
       ],
+      "folder": "google",
       "connector": {
         "hosts": [
           "www.googleapis.com"
@@ -258,6 +262,7 @@
           "at": "files/457be84e644d1eda61ba01b58b51a7858a5889c67eb9acaf368206519178ef7c.lua"
         }
       ],
+      "folder": "google",
       "connector": {
         "hosts": [
           "sheets.googleapis.com"
@@ -313,6 +318,7 @@
           "at": "files/3c52538a22184774ef3e805a59be765e744362fed6161a47cb66ab9a16132f41.lua"
         }
       ],
+      "folder": "google",
       "connector": {
         "hosts": [
           "slides.googleapis.com"
@@ -369,6 +375,7 @@
           "at": "files/2f3d6a0b27a7122ca9051f39ace0b52dc012d86105e4148a172bf99caa9d2c0f.lua"
         }
       ],
+      "folder": "microsoft",
       "connector": {
         "hosts": [
           "graph.microsoft.com",
@@ -435,6 +442,7 @@
           "at": "files/850554a7610c883364f729bf2b108b0eff8dc1320aa9d6d22a110f71aa7af4cc.lua"
         }
       ],
+      "folder": "microsoft",
       "connector": {
         "hosts": [
           "graph.microsoft.com"
@@ -511,6 +519,7 @@
           "at": "files/c64a0fdfb0cd63be460ffa29ba135ba9168c74bfbc969fa4f6d0bd60f9caccbe.lua"
         }
       ],
+      "folder": "microsoft",
       "connector": {
         "hosts": [
           "graph.microsoft.com",
@@ -587,6 +596,7 @@
           "at": "files/b68952f535b6d5e04c949fe3d2dfb228f3c16db3f4ae3eecf122269facd80ec5.lua"
         }
       ],
+      "folder": "microsoft",
       "connector": {
         "hosts": [
           "graph.microsoft.com"
