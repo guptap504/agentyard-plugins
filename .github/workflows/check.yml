@@ -1,0 +1,32 @@
+name: Check
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+# agentyard reads every plugin as it would for a user, and tries some against
+# a service of the test's.
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: plugins
+          persist-credentials: false
+      - uses: actions/checkout@v7
+        with:
+          repository: guptap504/agentyard
+          path: agentyard
+          persist-credentials: false
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: agentyard/go.mod
+          cache-dependency-path: agentyard/go.sum
+      - run: go test -count=1 -v -run 'TestShared|TestGmail|TestGitHub' ./internal/connectors
+        working-directory: agentyard
+        env:
+          AGENTYARD_PLUGINS: ${{ github.workspace }}/plugins
