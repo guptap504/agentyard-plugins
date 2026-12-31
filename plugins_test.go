@@ -17,15 +17,16 @@ type tripper func(*http.Request) (*http.Response, error)
 
 func (f tripper) RoundTrip(r *http.Request) (*http.Response, error) { return f(r) }
 
-func loadPlugin(t *testing.T, name string) *Connector {
+func loadPlugin(t *testing.T, dir string) *Connector {
 	t.Helper()
-	b, err := os.ReadFile(filepath.Join(name, name+".lua"))
+	name := filepath.Base(dir)
+	b, err := os.ReadFile(filepath.Join(dir, name+".lua"))
 	if err != nil {
 		t.Fatal(err)
 	}
 	c, err := Load(t.Context(), string(b))
 	if err != nil {
-		t.Fatalf("Load(%s): %v", name, err)
+		t.Fatalf("Load(%s): %v", dir, err)
 	}
 	return c
 }
@@ -171,7 +172,7 @@ func TestGitHub(t *testing.T) {
 }
 
 func TestGmail(t *testing.T) {
-	c := loadPlugin(t, "gmail")
+	c := loadPlugin(t, "google/gmail")
 	var lastRaw string
 	client := standIn(t, func(w http.ResponseWriter, r *http.Request) {
 		if r.Header.Get("X-Host") != "gmail.googleapis.com" || r.Header.Get("Authorization") != "Bearer gm-tok" {
@@ -241,7 +242,7 @@ func TestGmail(t *testing.T) {
 }
 
 func TestGoogleDrive(t *testing.T) {
-	c := loadPlugin(t, "google_drive")
+	c := loadPlugin(t, "google/google_drive")
 	var mutated bool
 	longText := "\xef\xbb\xbf" + strings.Repeat("é", 25000) // 50,000 UTF-8 bytes + BOM
 	client := standIn(t, func(w http.ResponseWriter, r *http.Request) {
@@ -306,7 +307,7 @@ func TestGoogleDrive(t *testing.T) {
 }
 
 func TestGoogleCalendar(t *testing.T) {
-	c := loadPlugin(t, "google_calendar")
+	c := loadPlugin(t, "google/google_calendar")
 	var mutated bool
 	client := standIn(t, func(w http.ResponseWriter, r *http.Request) {
 		if r.Header.Get("X-Host") != "www.googleapis.com" || r.Header.Get("Authorization") != "Bearer gc-tok" {
@@ -370,7 +371,7 @@ func TestGoogleCalendar(t *testing.T) {
 }
 
 func TestGoogleSheets(t *testing.T) {
-	c := loadPlugin(t, "google_sheets")
+	c := loadPlugin(t, "google/google_sheets")
 	var calls int
 	client := standIn(t, func(w http.ResponseWriter, r *http.Request) {
 		calls++
@@ -415,7 +416,7 @@ func TestGoogleSheets(t *testing.T) {
 }
 
 func TestGoogleDocs(t *testing.T) {
-	c := loadPlugin(t, "google_docs")
+	c := loadPlugin(t, "google/google_docs")
 	var mutated bool
 	client := standIn(t, func(w http.ResponseWriter, r *http.Request) {
 		if r.Header.Get("X-Host") != "docs.googleapis.com" || r.Header.Get("Authorization") != "Bearer gdoc-tok" {
@@ -465,7 +466,7 @@ func TestGoogleDocs(t *testing.T) {
 }
 
 func TestGoogleSlides(t *testing.T) {
-	c := loadPlugin(t, "google_slides")
+	c := loadPlugin(t, "google/google_slides")
 	var mutated bool
 	client := standIn(t, func(w http.ResponseWriter, r *http.Request) {
 		if r.Header.Get("X-Host") != "slides.googleapis.com" || r.Header.Get("Authorization") != "Bearer gsl-tok" {
@@ -526,7 +527,7 @@ func TestGoogleSlides(t *testing.T) {
 }
 
 func TestOutlook(t *testing.T) {
-	c := loadPlugin(t, "outlook")
+	c := loadPlugin(t, "microsoft/outlook")
 	var mutated bool
 	client := standIn(t, func(w http.ResponseWriter, r *http.Request) {
 		if r.Header.Get("X-Host") != "graph.microsoft.com" || r.Header.Get("Authorization") != "Bearer ms-tok" {
@@ -633,7 +634,7 @@ func TestOutlook(t *testing.T) {
 }
 
 func TestTeams(t *testing.T) {
-	c := loadPlugin(t, "teams")
+	c := loadPlugin(t, "microsoft/teams")
 	var posted bool
 	client := standIn(t, func(w http.ResponseWriter, r *http.Request) {
 		if r.Header.Get("X-Host") != "graph.microsoft.com" || r.Header.Get("Authorization") != "Bearer tm-tok" {
@@ -690,7 +691,7 @@ func TestTeams(t *testing.T) {
 }
 
 func TestOneDrive(t *testing.T) {
-	c := loadPlugin(t, "onedrive")
+	c := loadPlugin(t, "microsoft/onedrive")
 	var putCount int
 	client := standIn(t, func(w http.ResponseWriter, r *http.Request) {
 		host := r.Header.Get("X-Host")
@@ -759,7 +760,7 @@ func TestOneDrive(t *testing.T) {
 }
 
 func TestSharePoint(t *testing.T) {
-	c := loadPlugin(t, "sharepoint")
+	c := loadPlugin(t, "microsoft/sharepoint")
 	var mutated bool
 	client := standIn(t, func(w http.ResponseWriter, r *http.Request) {
 		host := r.Header.Get("X-Host")

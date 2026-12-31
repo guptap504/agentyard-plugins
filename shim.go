@@ -1,6 +1,6 @@
 // Support types and helpers bridging agentyard's runtime files (synced from
-// guptap504/agentyard@85e4f2045afc0a5fb0d4dc3ec72705c5cd48913b) for standalone
-// validation, publishing, and testing in this repository.
+// guptap504/agentyard@v0.12.2, 83a10fb975393f5935409f46d4b9c0321adf4aa2) for
+// standalone validation, publishing, and testing in this repository.
 package main
 
 import (
