@@ -46,12 +46,12 @@
       "kind": "connector",
       "api": 1,
       "title": "Gmail",
-      "about": "Mail in Gmail: find it, read it, and write drafts",
+      "about": "Mail in Gmail: find it, read it, write drafts and send",
       "files": [
         {
           "path": "gmail.lua",
-          "sha256": "8b820179cc54fadb99329436c5dbf54bad902400c237e4da331a88f5e4b4fc5e",
-          "at": "files/8b820179cc54fadb99329436c5dbf54bad902400c237e4da331a88f5e4b4fc5e.lua"
+          "sha256": "ddc2d6ee11cbe21058f47e2198ceee04175e626614331d7eb98398297f108248",
+          "at": "files/ddc2d6ee11cbe21058f47e2198ceee04175e626614331d7eb98398297f108248.lua"
         }
       ],
       "connector": {
@@ -70,7 +70,287 @@
           },
           {
             "name": "draft",
-            "about": "Write a draft, which waits in the user's Gmail for them to read and send. You can't send it.",
+            "about": "Write a draft, which waits in the user's Gmail for them to read and send",
+            "write": true
+          },
+          {
+            "name": "send",
+            "about": "Send a mail as the user, at once. It can't be taken back: use draft if they should read it first.",
+            "write": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "google_calendar",
+      "kind": "connector",
+      "api": 1,
+      "title": "Google Calendar",
+      "about": "Google Calendar: see what's on and when people are free, create and change events, answer invitations",
+      "files": [
+        {
+          "path": "google_calendar.lua",
+          "sha256": "75c24aa106fcac9f15fae0095ad9bf03af98bdb718c414793430ac7148f232a6",
+          "at": "files/75c24aa106fcac9f15fae0095ad9bf03af98bdb718c414793430ac7148f232a6.lua"
+        }
+      ],
+      "connector": {
+        "hosts": [
+          "www.googleapis.com"
+        ],
+        "sign_in": "oauth",
+        "tools": [
+          {
+            "name": "calendars",
+            "about": "The calendars the user has, with their ids"
+          },
+          {
+            "name": "events",
+            "about": "What's on, in order. Also says what time it is now, and the calendar's time zone."
+          },
+          {
+            "name": "event",
+            "about": "One event, with all its text"
+          },
+          {
+            "name": "busy",
+            "about": "When people are busy, to find a time that suits all. Not what they do then."
+          },
+          {
+            "name": "create",
+            "about": "Create an event. Guests get an email with the invitation.",
+            "write": true
+          },
+          {
+            "name": "change",
+            "about": "Change an event: only what's given. Its guests get an email.",
+            "write": true
+          },
+          {
+            "name": "answer",
+            "about": "Answer an invitation. The organizer is told.",
+            "write": true
+          },
+          {
+            "name": "delete",
+            "about": "Delete an event. Its guests get an email that it's off.",
+            "write": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "google_docs",
+      "kind": "connector",
+      "api": 1,
+      "title": "Google Docs",
+      "about": "Documents in Google Docs: read them, add to them, change words in place, create new ones",
+      "files": [
+        {
+          "path": "google_docs.lua",
+          "sha256": "4b3d8044ae428ea67c802fa8bda74898cce318b7ab83f43bc73dad9d0d55548c",
+          "at": "files/4b3d8044ae428ea67c802fa8bda74898cce318b7ab83f43bc73dad9d0d55548c.lua"
+        }
+      ],
+      "connector": {
+        "hosts": [
+          "docs.googleapis.com"
+        ],
+        "sign_in": "oauth",
+        "tools": [
+          {
+            "name": "read",
+            "about": "Read a document as Markdown, all its tabs. Comments aren't in it, and pictures only show as [picture]."
+          },
+          {
+            "name": "create",
+            "about": "Create a document, at the top of the user's Drive",
+            "write": true
+          },
+          {
+            "name": "append",
+            "about": "Add text at the end of a document",
+            "write": true
+          },
+          {
+            "name": "insert",
+            "about": "Add text after a paragraph or heading of a document",
+            "write": true
+          },
+          {
+            "name": "replace_text",
+            "about": "Replace words everywhere in a document. How they look stays.",
+            "write": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "google_drive",
+      "kind": "connector",
+      "api": 1,
+      "title": "Google Drive",
+      "about": "Files in Google Drive: find, read, create, change and share them",
+      "files": [
+        {
+          "path": "google_drive.lua",
+          "sha256": "c45c984dd909918644867913489d917ef15f802f2dd5d31e610191aa2981f5bc",
+          "at": "files/c45c984dd909918644867913489d917ef15f802f2dd5d31e610191aa2981f5bc.lua"
+        }
+      ],
+      "connector": {
+        "hosts": [
+          "www.googleapis.com"
+        ],
+        "sign_in": "oauth",
+        "tools": [
+          {
+            "name": "search",
+            "about": "Find files and folders, the last changed first, with Drive's search words, such as: name contains 'budget' · fullText contains 'invoice' · mimeType = 'application/pdf' · 'FOLDER_ID' in parents ('root' for the top) · modifiedTime \u003e '2027-01-01'. Join them with and, or, not. What's in the bin is left out."
+          },
+          {
+            "name": "read",
+            "about": "Read a file as text: a Google Doc as Markdown, a Google Sheet's first tab as CSV, the text of Google Slides, and any text file. Not pictures, PDFs or Office files."
+          },
+          {
+            "name": "create",
+            "about": "Create a file in the user's Drive",
+            "write": true
+          },
+          {
+            "name": "create_folder",
+            "about": "Create a folder in the user's Drive",
+            "write": true
+          },
+          {
+            "name": "replace",
+            "about": "Replace all the text of a Google Doc (with Markdown) or a text file. A Doc's comments and what Markdown can't say are lost; the version before stays in the file's history. To change a part of a Doc, use the Google Docs connector.",
+            "write": true
+          },
+          {
+            "name": "move",
+            "about": "Rename a file or folder, move it to another folder, or both",
+            "write": true
+          },
+          {
+            "name": "trash",
+            "about": "Move a file, or a folder with all that's in it, to the bin. The user can take it back for 30 days.",
+            "write": true
+          },
+          {
+            "name": "share",
+            "about": "Give a person access to a file or folder. Google sends them an email about it.",
+            "write": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "google_sheets",
+      "kind": "connector",
+      "api": 1,
+      "title": "Google Sheets",
+      "about": "Spreadsheets in Google Sheets: read them, write cells, add rows, create new ones",
+      "files": [
+        {
+          "path": "google_sheets.lua",
+          "sha256": "457be84e644d1eda61ba01b58b51a7858a5889c67eb9acaf368206519178ef7c",
+          "at": "files/457be84e644d1eda61ba01b58b51a7858a5889c67eb9acaf368206519178ef7c.lua"
+        }
+      ],
+      "connector": {
+        "hosts": [
+          "sheets.googleapis.com"
+        ],
+        "sign_in": "oauth",
+        "tools": [
+          {
+            "name": "tabs",
+            "about": "A spreadsheet's title, and its tabs with their size"
+          },
+          {
+            "name": "read",
+            "about": "Read cells, row by row. Empty ones at the end of a row, and empty rows at the end, are left out."
+          },
+          {
+            "name": "write",
+            "about": "Write cells, over what's in them",
+            "write": true
+          },
+          {
+            "name": "append",
+            "about": "Add rows after the last one of a tab's table",
+            "write": true
+          },
+          {
+            "name": "clear",
+            "about": "Empty cells. How they look stays.",
+            "write": true
+          },
+          {
+            "name": "add_tab",
+            "about": "Add an empty tab to a spreadsheet",
+            "write": true
+          },
+          {
+            "name": "create",
+            "about": "Create a spreadsheet, at the top of the user's Drive",
+            "write": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "google_slides",
+      "kind": "connector",
+      "api": 1,
+      "title": "Google Slides",
+      "about": "Presentations in Google Slides: read them, add and change slides, create new ones",
+      "files": [
+        {
+          "path": "google_slides.lua",
+          "sha256": "3c52538a22184774ef3e805a59be765e744362fed6161a47cb66ab9a16132f41",
+          "at": "files/3c52538a22184774ef3e805a59be765e744362fed6161a47cb66ab9a16132f41.lua"
+        }
+      ],
+      "connector": {
+        "hosts": [
+          "slides.googleapis.com"
+        ],
+        "sign_in": "oauth",
+        "tools": [
+          {
+            "name": "read",
+            "about": "Read a presentation: each slide's title, texts, tables and speaker notes"
+          },
+          {
+            "name": "create",
+            "about": "Create a presentation with its first slide, at the top of the user's Drive. Then add_slide for the others.",
+            "write": true
+          },
+          {
+            "name": "add_slide",
+            "about": "Add a slide with a title and text, in the presentation's own look",
+            "write": true
+          },
+          {
+            "name": "change_slide",
+            "about": "Write a slide's title, text or notes anew: only what's given, and all of that",
+            "write": true
+          },
+          {
+            "name": "replace_text",
+            "about": "Replace words everywhere in a presentation, in any shape. How they look stays.",
+            "write": true
+          },
+          {
+            "name": "move_slide",
+            "about": "Move a slide to another place",
+            "write": true
+          },
+          {
+            "name": "delete_slide",
+            "about": "Delete a slide. The presentation's history still has it.",
             "write": true
           }
         ]
