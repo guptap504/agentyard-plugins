@@ -1,0 +1,80 @@
+{
+  "format": 1,
+  "plugins": [
+    {
+      "name": "github",
+      "kind": "connector",
+      "api": 1,
+      "title": "GitHub",
+      "about": "Issues and pull requests on GitHub",
+      "files": [
+        {
+          "path": "github.lua",
+          "sha256": "d929789e44264abe58daaf9e9b892ed37d3f256b76590f1f576a47cde0020295",
+          "at": "files/d929789e44264abe58daaf9e9b892ed37d3f256b76590f1f576a47cde0020295.lua"
+        }
+      ],
+      "connector": {
+        "hosts": [
+          "api.github.com"
+        ],
+        "sign_in": "key",
+        "tools": [
+          {
+            "name": "search",
+            "about": "Search issues and pull requests, with GitHub's search words, such as: repo:octocat/hello-world is:open is:issue label:bug crash"
+          },
+          {
+            "name": "read",
+            "about": "Read an issue or a pull request, with its latest comments"
+          },
+          {
+            "name": "create_issue",
+            "about": "Open an issue",
+            "write": true
+          },
+          {
+            "name": "comment",
+            "about": "Comment on an issue or a pull request",
+            "write": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "gmail",
+      "kind": "connector",
+      "api": 1,
+      "title": "Gmail",
+      "about": "Mail in Gmail: find it, read it, and write drafts",
+      "files": [
+        {
+          "path": "gmail.lua",
+          "sha256": "8b820179cc54fadb99329436c5dbf54bad902400c237e4da331a88f5e4b4fc5e",
+          "at": "files/8b820179cc54fadb99329436c5dbf54bad902400c237e4da331a88f5e4b4fc5e.lua"
+        }
+      ],
+      "connector": {
+        "hosts": [
+          "gmail.googleapis.com"
+        ],
+        "sign_in": "oauth",
+        "tools": [
+          {
+            "name": "search",
+            "about": "Find mail, the newest first, with Gmail's search words, such as: from:ann@example.com newer_than:7d is:unread subject:invoice"
+          },
+          {
+            "name": "read",
+            "about": "Read a mail: its text, and the names of what's attached"
+          },
+          {
+            "name": "draft",
+            "about": "Write a draft, which waits in the user's Gmail for them to read and send. You can't send it.",
+            "write": true
+          }
+        ]
+      }
+    }
+  ]
+}
