@@ -198,7 +198,7 @@ tool {
 tool {
   name = "replace",
   access = "write",
-  about = "Replace all the text of a Google Doc (with Markdown) or a text file. A Doc's comments and what Markdown can't say are lost; the version before stays in the file's history.",
+  about = "Replace all the text of a Google Doc (with Markdown) or a text file. A Doc's comments and what Markdown can't say are lost; the version before stays in the file's history. To change a part of a Doc, use the Google Docs connector.",
   input = { file, name, { name = "text", about = "All of it, not only what changes" } },
   run = function(a)
     local f = known(a)

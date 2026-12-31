@@ -7,8 +7,10 @@ Plugins for [agentyard](https://github.com/guptap504/agentyard), one folder each
 | [github](github/github.lua) | Search and read issues and pull requests, create an issue, comment |
 | [gmail](gmail/gmail.lua) | Find and read mail, write drafts, send |
 | [google_calendar](google_calendar/google_calendar.lua) | See what's on and when people are free, create and change events, answer invitations |
+| [google_docs](google_docs/google_docs.lua) | Read documents, add to them, change words in place, create them |
 | [google_drive](google_drive/google_drive.lua) | Find and read files, create, replace, move and share them |
 | [google_sheets](google_sheets/google_sheets.lua) | Read and write cells, add rows, create spreadsheets |
+| [google_slides](google_slides/google_slides.lua) | Read presentations, add, change and move slides, create them |
 
 **To use one**, open **Connectors** in agentyard and choose **Add**. Adding a plugin copies it to `~/.agentyard/connectors`, where you can change it. A newer version here does nothing until you choose **Update**.
 
