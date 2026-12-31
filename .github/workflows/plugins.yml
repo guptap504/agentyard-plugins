@@ -13,35 +13,25 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
 
 jobs:
-  # agentyard reads every plugin as it would for a user, tries some against a
-  # service of the test's, and makes what's published. This runs what a pull
-  # request has, so it can't write to the repository.
+  # Reads every plugin as agentyard does, runs the stand-in tests, and builds
+  # what's published—all from this repository, without cloning agentyard.
   check:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
         with:
-          path: plugins
-          persist-credentials: false
-      - uses: actions/checkout@v7
-        with:
-          repository: guptap504/agentyard
-          path: agentyard
           persist-credentials: false
       - uses: actions/setup-go@v7
         with:
-          go-version-file: agentyard/go.mod
-          cache-dependency-path: agentyard/go.sum
-      - run: go run ./internal/connectors/publish ../plugins ../published
-        working-directory: agentyard
-      - run: go test -count=1 -v -run 'TestGmail|TestGitHub|TestGoogle' ./internal/connectors
-        working-directory: agentyard
-        env:
-          AGENTYARD_PLUGINS: ${{ github.workspace }}/plugins
+          go-version-file: go.mod
+          cache-dependency-path: go.sum
+      - run: go vet ./...
+      - run: go test -count=1 -v ./...
+      - run: go run . . "$RUNNER_TEMP/published"
       - uses: actions/upload-artifact@v7
         with:
           name: published
-          path: published
+          path: ${{ runner.temp }}/published
 
   # What was merged goes to the branch that agentyard gets plugins from.
   publish:

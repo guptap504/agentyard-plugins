@@ -1,0 +1,4 @@
+github.com/arnodel/golua v0.4.3 h1:yBfI/O31D8r3AjSbN458uauxycWfOuFzNeodR/6Vq1I=
+github.com/arnodel/golua v0.4.3/go.mod h1:dmvd+waHQr/njXSgjVreRV8KdVk9VHNhsEmjKeD5CgA=
+github.com/arnodel/strftime v0.1.6 h1:0hc0pUvk8KhEMXE+htyaOUV42zNcf/csIbjzEFCJqsw=
+github.com/arnodel/strftime v0.1.6/go.mod h1:5NbK5XqYK8QpRZpqKNt4OlxLtIB8cotkLk4KTKzJfWs=

@@ -11,17 +11,30 @@ Plugins for [agentyard](https://github.com/guptap504/agentyard), one folder each
 | [google_drive](google_drive/google_drive.lua) | Find and read files, create, replace, move and share them |
 | [google_sheets](google_sheets/google_sheets.lua) | Read and write cells, add rows, create spreadsheets |
 | [google_slides](google_slides/google_slides.lua) | Read presentations, add, change and move slides, create them |
+| [onedrive](onedrive/onedrive.lua) | Find, list and read files, create, replace, move, trash and share them *(stand-in tested only)* |
+| [outlook](outlook/outlook.lua) | Find and read mail, write drafts and send, see what's on and manage events *(stand-in tested only)* |
+| [sharepoint](sharepoint/sharepoint.lua) | Find sites, read and write files in libraries, read and change list items *(stand-in tested only)* |
+| [teams](teams/teams.lua) | Read teams, channels and chats, search messages, post and reply *(stand-in tested only)* |
 
-**To use one**, open **Connectors** in agentyard and choose **Add**. Adding a plugin copies it to `~/.agentyard/connectors`, where you can change it. A newer version here does nothing until you choose **Update**.
+*Note: the four Microsoft 365 plugins (OneDrive, Outlook, SharePoint, Teams) have been validated and tested against stand-in servers only, not yet against a live Microsoft Entra / Graph account.*
+
+**To use one**, open **Connectors** in agentyard and choose **Add**—you can make several connectors from one plugin, one per login. Adding a plugin copies it to `~/.agentyard/connectors`, where you can change it. A newer version here does nothing until you choose **Update**.
 
 ## Contributing one
 
-1. In agentyard: **Connectors › New connector…**. The editor checks it as you type and lets you try each tool. [How to write one](https://github.com/guptap504/agentyard/blob/main/docs/connectors.md) is short, and an agent can do it.
-2. Put it here as `<name>/<name>.lua`. The folder has the name the script declares.
-3. Open a pull request, and say what you tried it with.
+The easiest way is with an agent in agentyard (works with any coding agent in it—Claude Code, Codex, Copilot, OpenCode, Antigravity, pi—with nothing else to install):
 
-What it needs:
+1. Fork or clone this repository.
+2. In agentyard, add an agent in that folder.
+3. Ask it for the plugin, such as `"write a plugin for <service>"`, as `<name>/<name>.lua`. Needs agentyard v0.12.1 or newer: every agent in agentyard has `plugin_check` and `plugin_try` to check and test the script by itself, without signing in or calling the service.
+4. Try it once on the real service: in agentyard, **Connectors › Add a script…**, sign in, then **Edit › Try it**. Write tools change things for real—made-up answers don't prove the service behaves that way.
+5. Open a pull request, and say what you tried it with.
 
+See [CONNECTORS.md](CONNECTORS.md) for the script reference, details of `plugin_check` and `plugin_try`, and writing in the app's editor.
+
+What a plugin needs:
+
+- `<name>/<name>.lua`, where the folder matches the name the script declares.
 - `setup` tells somebody who has never seen the service how to sign in, step by step.
 - `hosts` has only what it calls.
 - A tool that changes something says `access = "write"`. Its `about` is enough for a person to say yes or no by.
@@ -29,13 +42,7 @@ What it needs:
 - A tool that changes something by its id also takes its name, and checks it: a person who's asked can't tell from an id what it is.
 - No keys or names of your own.
 
-The check on a pull request reads every plugin as agentyard does. To run it yourself, in a clone of agentyard:
-
-```sh
-go run ./internal/connectors/publish ~/code/agentyard-plugins /tmp/published
-```
-
-To use the plugins of your clone in agentyard, start it with `AGENTYARD_PLUGINS=~/code/agentyard-plugins` (the whole path).
+Pull requests are checked in CI with Go (`go run .` and `go test ./...`); you only need Go if you want to validate without agentyard. To use the plugins of your clone in agentyard, start it with `AGENTYARD_PLUGINS=~/code/agentyard-plugins` (the whole path).
 
 ## How agentyard gets them
 
