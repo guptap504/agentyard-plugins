@@ -1,0 +1,59 @@
+name: Plugins
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One at a time on main, so that the newest is what's published last.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+
+jobs:
+  # agentyard reads every plugin as it would for a user, tries some against a
+  # service of the test's, and makes what's published. This runs what a pull
+  # request has, so it can't write to the repository.
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: plugins
+          persist-credentials: false
+      - uses: actions/checkout@v7
+        with:
+          repository: guptap504/agentyard
+          path: agentyard
+          persist-credentials: false
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: agentyard/go.mod
+          cache-dependency-path: agentyard/go.sum
+      - run: go run ./internal/connectors/publish ../plugins ../published
+        working-directory: agentyard
+      - run: go test -count=1 -v -run 'TestGmail|TestGitHub' ./internal/connectors
+        working-directory: agentyard
+        env:
+          AGENTYARD_PLUGINS: ${{ github.workspace }}/plugins
+      - uses: actions/upload-artifact@v7
+        with:
+          name: published
+          path: published
+
+  # What was merged goes to the branch that agentyard gets plugins from.
+  publish:
+    needs: check
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: published
+          path: ${{ runner.temp }}/published
+      - run: sh .github/publish.sh "$RUNNER_TEMP/published"

@@ -7,7 +7,7 @@ Plugins for [agentyard](https://github.com/guptap504/agentyard), one folder each
 | [github](github/github.lua) | Search and read issues and pull requests, create an issue, comment |
 | [gmail](gmail/gmail.lua) | Find and read mail, write drafts |
 
-**To use one**, open **Connectors** in agentyard and choose **Add**. agentyard has a clone of this repository. Adding a plugin copies it to `~/.agentyard/connectors`, where you can change it. A newer version here does nothing until you choose **Update**.
+**To use one**, open **Connectors** in agentyard and choose **Add**. Adding a plugin copies it to `~/.agentyard/connectors`, where you can change it. A newer version here does nothing until you choose **Update**.
 
 ## Contributing one
 
@@ -26,8 +26,21 @@ What it needs:
 The check on a pull request reads every plugin as agentyard does. To run it yourself, in a clone of agentyard:
 
 ```sh
-AGENTYARD_PLUGINS=~/code/agentyard-plugins go test -run TestShared ./internal/connectors
+go run ./internal/connectors/publish ~/code/agentyard-plugins /tmp/published
 ```
+
+To use the plugins of your clone in agentyard, start it with `AGENTYARD_PLUGINS=~/code/agentyard-plugins` (the whole path).
+
+## How agentyard gets them
+
+Nobody clones this repository to use a plugin. When something is merged, a job writes to the branch [published](https://github.com/guptap504/agentyard-plugins/tree/published):
+
+- `index.json`, the list: each plugin's name, what it's for, the hosts it calls, its tools, and its files with their SHA-256.
+- `files/<sha256>.lua`, the plugins themselves. A file there never changes; a new version is a new file.
+
+agentyard gets the list, and one file when you look at that plugin, which it checks against the list. `AGENTYARD_PLUGINS` can be the address of another such `index.json`, for a list of your own.
+
+A plugin that needs more than the first agentyard with connectors can do says so, `api = 2`. An older agentyard then says that it needs a newer one.
 
 ## Trusting one
 
