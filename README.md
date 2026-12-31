@@ -5,7 +5,10 @@ Plugins for [agentyard](https://github.com/guptap504/agentyard), one folder each
 | | |
 |---|---|
 | [github](github/github.lua) | Search and read issues and pull requests, create an issue, comment |
-| [gmail](gmail/gmail.lua) | Find and read mail, write drafts |
+| [gmail](gmail/gmail.lua) | Find and read mail, write drafts, send |
+| [google_calendar](google_calendar/google_calendar.lua) | See what's on and when people are free, create and change events, answer invitations |
+| [google_drive](google_drive/google_drive.lua) | Find and read files, create, replace, move and share them |
+| [google_sheets](google_sheets/google_sheets.lua) | Read and write cells, add rows, create spreadsheets |
 
 **To use one**, open **Connectors** in agentyard and choose **Add**. Adding a plugin copies it to `~/.agentyard/connectors`, where you can change it. A newer version here does nothing until you choose **Update**.
 
@@ -21,6 +24,7 @@ What it needs:
 - `hosts` has only what it calls.
 - A tool that changes something says `access = "write"`. Its `about` is enough for a person to say yes or no by.
 - It returns the fields that matter, not all the service sends.
+- A tool that changes something by its id also takes its name, and checks it: a person who's asked can't tell from an id what it is.
 - No keys or names of your own.
 
 The check on a pull request reads every plugin as agentyard does. To run it yourself, in a clone of agentyard:

@@ -1,26 +1,27 @@
--- Gmail: find and read mail, and write drafts. It has no tool that sends:
--- a draft waits in Gmail for the user.
+-- Gmail: find and read mail, write drafts, and send.
 
 connector {
   name = "gmail",
   title = "Gmail",
-  about = "Mail in Gmail: find it, read it, and write drafts",
+  about = "Mail in Gmail: find it, read it, write drafts and send",
   hosts = { "gmail.googleapis.com" },
   sign_in = google {
     "https://www.googleapis.com/auth/gmail.readonly",
     "https://www.googleapis.com/auth/gmail.compose",
   },
   setup = [[
-Google lets a program read your mail only through an app registered with Google. You make one of your own, once. It costs nothing, and only your account can use it, so Google doesn't have to review it.
+Google lets a program use your mail only through an app registered with Google. You make one of your own, once. It costs nothing, and only your account can use it, so Google doesn't have to review it.
+
+**You have one already for another Google connector here?** Use it again: do only steps 5 and 6, with the same file.
 
 1. Open [Google's page for a personal app](https://console.cloud.google.com/auth/overview/personal?clientType=desktop&isAgent=true), signed in with the account whose mail it is.
 2. Under **Select Project**, choose **Create a new project**.
 3. Name the app, such as `agentyard`. Keep the type **Desktop app** and **Use this client for an AI-powered agent**, and create it.
-4. Download the file with the client's secret. Google shows the secret only then.
+4. Download the file with the client's secret, and keep it. Google shows the secret only then.
 5. Turn on the [Gmail API](https://console.cloud.google.com/flows/enableapi?apiid=gmail.googleapis.com) in the same project.
-6. Choose **From the file Google gave…** below, then **Sign in**. Your browser opens. Tick both permissions there: reading mail, and managing drafts.
+6. Choose **From the file Google gave…** below, then **Sign in**. Your browser opens. Tick both permissions there: reading mail, and managing drafts and sending.
 
-Google has no permission for drafts alone: the one it asks for covers sending too. This connector has no way to send.
+An agent that may do **everything** sends mail without asking you. With **ask me to change** you see each mail, whole, before it goes.
 
 You can take the access back in [your Google account](https://myaccount.google.com/connections). If you change your Google password, sign in again here.
 ]],
@@ -95,10 +96,20 @@ tool {
 -- A header is one line; one that isn't plain ASCII is encoded.
 local function header(text)
   text = text:gsub("[\r\n]+", " ")
-  if text:find("[\128-\255]") then
-    return "=?UTF-8?B?" .. base64.encode(text) .. "?="
+  if not text:find("[\128-\255]") then
+    return text
   end
-  return text
+  -- In pieces, as one may be 75 characters, and none ends inside a character.
+  local out, at = {}, 1
+  while at <= #text do
+    local to = math.min(at + 38, #text)
+    while to < #text and text:byte(to + 1) >= 128 and text:byte(to + 1) < 192 do
+      to = to - 1
+    end
+    out[#out + 1] = "=?UTF-8?B?" .. base64.encode(text:sub(at, to)) .. "?="
+    at = to + 1
+  end
+  return table.concat(out, "\r\n ")
 end
 
 -- An address keeps its <…>: only the name before it is encoded.
@@ -119,45 +130,70 @@ local function addresses(list)
   return table.concat(out, ", ")
 end
 
+local fields = {
+  { name = "to", type = "list", about = "Addresses, such as ann@example.com or Ann <ann@example.com>" },
+  { name = "cc", type = "list", optional = true },
+  { name = "bcc", type = "list", optional = true },
+  { name = "subject", about = "Left out for an answer: the mail's own", optional = true },
+  { name = "text", about = "Plain text" },
+  { name = "answers", about = "The id of the mail this answers", optional = true },
+}
+
+-- message is a mail as Gmail takes it.
+local function message(a)
+  if #a.to == 0 then
+    error("to has nobody in it", 0)
+  end
+  local lines, thread, subject = {}, nil, a.subject
+  if a.answers then
+    local m = get(a.answers, { format = "metadata", metadataHeaders = { "Message-ID", "References", "Subject" } })
+    local h = headers(m.payload)
+    thread = m.threadId
+    if not subject then
+      subject = h.subject or ""
+      if not subject:lower():find("^re:") then
+        subject = "Re: " .. subject
+      end
+    end
+    if h["message-id"] then
+      lines[#lines + 1] = "In-Reply-To: " .. header(h["message-id"])
+      lines[#lines + 1] = "References: " .. header((h.references and h.references .. " " or "") .. h["message-id"])
+    end
+  end
+  lines[#lines + 1] = "To: " .. addresses(a.to)
+  if a.cc and #a.cc > 0 then
+    lines[#lines + 1] = "Cc: " .. addresses(a.cc)
+  end
+  if a.bcc and #a.bcc > 0 then
+    lines[#lines + 1] = "Bcc: " .. addresses(a.bcc)
+  end
+  lines[#lines + 1] = "Subject: " .. header(subject or "")
+  lines[#lines + 1] = "MIME-Version: 1.0"
+  lines[#lines + 1] = "Content-Type: text/plain; charset=UTF-8"
+  lines[#lines + 1] = "Content-Transfer-Encoding: base64"
+  lines[#lines + 1] = ""
+  lines[#lines + 1] = (base64.encode(a.text):gsub(("."):rep(76), "%0\r\n"))
+  return { raw = base64.url(table.concat(lines, "\r\n")), threadId = thread }
+end
+
 tool {
   name = "draft",
   access = "write",
-  about = "Write a draft, which waits in the user's Gmail for them to read and send. You can't send it.",
-  input = {
-    { name = "to", type = "list", about = "Addresses, such as ann@example.com or Ann <ann@example.com>" },
-    { name = "cc", type = "list", optional = true },
-    { name = "subject", about = "Left out for an answer: the mail's own", optional = true },
-    { name = "text", about = "Plain text" },
-    { name = "answers", about = "The id of the mail this answers", optional = true },
-  },
+  about = "Write a draft, which waits in the user's Gmail for them to read and send",
+  input = fields,
   run = function(a)
-    local lines, thread, subject = {}, nil, a.subject
-    if a.answers then
-      local m = get(a.answers, { format = "metadata", metadataHeaders = { "Message-ID", "References", "Subject" } })
-      local h = headers(m.payload)
-      thread = m.threadId
-      if not subject then
-        subject = h.subject or ""
-        if not subject:lower():find("^re:") then
-          subject = "Re: " .. subject
-        end
-      end
-      if h["message-id"] then
-        lines[#lines + 1] = "In-Reply-To: " .. header(h["message-id"])
-        lines[#lines + 1] = "References: " .. header((h.references and h.references .. " " or "") .. h["message-id"])
-      end
-    end
-    lines[#lines + 1] = "To: " .. addresses(a.to)
-    if a.cc and #a.cc > 0 then
-      lines[#lines + 1] = "Cc: " .. addresses(a.cc)
-    end
-    lines[#lines + 1] = "Subject: " .. header(subject or "")
-    lines[#lines + 1] = "MIME-Version: 1.0"
-    lines[#lines + 1] = "Content-Type: text/plain; charset=UTF-8"
-    lines[#lines + 1] = "Content-Transfer-Encoding: base64"
-    lines[#lines + 1] = ""
-    lines[#lines + 1] = (base64.encode(a.text):gsub(("."):rep(76), "%0\r\n"))
-    local d = http.post(api .. "/drafts", { json = { message = { raw = base64.url(table.concat(lines, "\r\n")), threadId = thread } } })
+    local d = http.post(api .. "/drafts", { json = { message = message(a) } })
     return { draft = d.id, note = "It's in the user's drafts. They send it." }
+  end,
+}
+
+tool {
+  name = "send",
+  access = "write",
+  about = "Send a mail as the user, at once. It can't be taken back: use draft if they should read it first.",
+  input = fields,
+  run = function(a)
+    local m = http.post(api .. "/messages/send", { json = message(a) })
+    return { sent = m.id }
   end,
 }

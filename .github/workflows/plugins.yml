@@ -34,7 +34,7 @@ jobs:
           cache-dependency-path: agentyard/go.sum
       - run: go run ./internal/connectors/publish ../plugins ../published
         working-directory: agentyard
-      - run: go test -count=1 -v -run 'TestGmail|TestGitHub' ./internal/connectors
+      - run: go test -count=1 -v -run 'TestGmail|TestGitHub|TestGoogle' ./internal/connectors
         working-directory: agentyard
         env:
           AGENTYARD_PLUGINS: ${{ github.workspace }}/plugins
