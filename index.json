@@ -2,43 +2,321 @@
   "format": 1,
   "plugins": [
     {
-      "name": "github",
+      "name": "airtable",
       "kind": "connector",
-      "api": 1,
-      "title": "GitHub",
-      "about": "Issues and pull requests on GitHub",
+      "api": 2,
+      "title": "Airtable",
+      "about": "Bases, tables, records and comments in Airtable: search, read and update",
       "files": [
         {
-          "path": "github.lua",
-          "sha256": "d929789e44264abe58daaf9e9b892ed37d3f256b76590f1f576a47cde0020295",
-          "at": "files/d929789e44264abe58daaf9e9b892ed37d3f256b76590f1f576a47cde0020295.lua"
+          "path": "airtable.lua",
+          "sha256": "5758bba061025a3b28ef307fb39f0b4da9546ec9d72f83ec4f91820a367eb73a",
+          "at": "files/5758bba061025a3b28ef307fb39f0b4da9546ec9d72f83ec4f91820a367eb73a.lua"
         }
       ],
       "connector": {
         "hosts": [
-          "api.github.com"
+          "mcp.airtable.com"
+        ],
+        "mcp": "https://mcp.airtable.com/mcp",
+        "sign_in": "oauth",
+        "tools": null
+      }
+    },
+    {
+      "name": "atlassian",
+      "kind": "connector",
+      "api": 2,
+      "title": "Atlassian",
+      "about": "Jira issues and Confluence pages in Atlassian: search, read, create and update",
+      "files": [
+        {
+          "path": "atlassian.lua",
+          "sha256": "f799738c95672adc651800fccb2ffe8ef72e7fd21a014441132125c7ba48f2b3",
+          "at": "files/f799738c95672adc651800fccb2ffe8ef72e7fd21a014441132125c7ba48f2b3.lua"
+        }
+      ],
+      "connector": {
+        "hosts": [
+          "mcp.atlassian.com"
+        ],
+        "mcp": "https://mcp.atlassian.com/v1/mcp",
+        "sign_in": "oauth",
+        "tools": null
+      }
+    },
+    {
+      "name": "aws_knowledge",
+      "kind": "connector",
+      "api": 2,
+      "title": "AWS Knowledge",
+      "about": "Search and read official AWS documentation, API references and regional availability",
+      "files": [
+        {
+          "path": "aws_knowledge.lua",
+          "sha256": "ef4f061531efd7576fe82d482ed3fca8dfd31a18440e64e92ad6a5670586f4ad",
+          "at": "files/ef4f061531efd7576fe82d482ed3fca8dfd31a18440e64e92ad6a5670586f4ad.lua"
+        }
+      ],
+      "connector": {
+        "hosts": [
+          "knowledge-mcp.global.api.aws"
+        ],
+        "mcp": "https://knowledge-mcp.global.api.aws",
+        "sign_in": "none",
+        "tools": null
+      }
+    },
+    {
+      "name": "calendly",
+      "kind": "connector",
+      "api": 2,
+      "title": "Calendly",
+      "about": "Scheduling, events and contacts in Calendly",
+      "files": [
+        {
+          "path": "calendly.lua",
+          "sha256": "baaf65615bf91ba97af9c1dd92ed343ea2065a2377282a56767702ab712c1aa4",
+          "at": "files/baaf65615bf91ba97af9c1dd92ed343ea2065a2377282a56767702ab712c1aa4.lua"
+        }
+      ],
+      "connector": {
+        "hosts": [
+          "mcp.calendly.com"
+        ],
+        "mcp": "https://mcp.calendly.com/mcp",
+        "sign_in": "oauth",
+        "tools": null
+      }
+    },
+    {
+      "name": "canva",
+      "kind": "connector",
+      "api": 2,
+      "title": "Canva",
+      "about": "Designs, templates, folders and assets in Canva: search, read and create",
+      "files": [
+        {
+          "path": "canva.lua",
+          "sha256": "4baee7b08c055724b2b3d766be4f1f59933f894c66181b2aff797d34216fe5b3",
+          "at": "files/4baee7b08c055724b2b3d766be4f1f59933f894c66181b2aff797d34216fe5b3.lua"
+        }
+      ],
+      "connector": {
+        "hosts": [
+          "mcp.canva.com"
+        ],
+        "mcp": "https://mcp.canva.com/mcp",
+        "sign_in": "oauth",
+        "tools": null
+      }
+    },
+    {
+      "name": "clickup",
+      "kind": "connector",
+      "api": 2,
+      "title": "ClickUp",
+      "about": "Tasks, lists, spaces and docs in ClickUp: search, read, create and update",
+      "files": [
+        {
+          "path": "clickup.lua",
+          "sha256": "f869cd34c6083a731c4751c5cfab407770ced0081721bd01de1b8dbb2c88b50e",
+          "at": "files/f869cd34c6083a731c4751c5cfab407770ced0081721bd01de1b8dbb2c88b50e.lua"
+        }
+      ],
+      "connector": {
+        "hosts": [
+          "mcp.clickup.com"
+        ],
+        "mcp": "https://mcp.clickup.com/mcp",
+        "sign_in": "oauth",
+        "tools": null
+      }
+    },
+    {
+      "name": "cloudflare",
+      "kind": "connector",
+      "api": 2,
+      "title": "Cloudflare",
+      "about": "Workers, DNS, R2, KV and account resources on Cloudflare",
+      "files": [
+        {
+          "path": "cloudflare.lua",
+          "sha256": "f3adeed3aebf07e062d93ff754cba0ab242980b1194af2fca159158a4881db11",
+          "at": "files/f3adeed3aebf07e062d93ff754cba0ab242980b1194af2fca159158a4881db11.lua"
+        }
+      ],
+      "connector": {
+        "hosts": [
+          "mcp.cloudflare.com"
+        ],
+        "mcp": "https://mcp.cloudflare.com/mcp",
+        "sign_in": "oauth",
+        "tools": null
+      }
+    },
+    {
+      "name": "context7",
+      "kind": "connector",
+      "api": 2,
+      "title": "Context7",
+      "about": "Up-to-date documentation and code examples for libraries and frameworks",
+      "files": [
+        {
+          "path": "context7.lua",
+          "sha256": "cd5e146cc14b41847c31f60da464bd6847ee1a01bfe796602468d9ce0431dae1",
+          "at": "files/cd5e146cc14b41847c31f60da464bd6847ee1a01bfe796602468d9ce0431dae1.lua"
+        }
+      ],
+      "connector": {
+        "hosts": [
+          "mcp.context7.com"
+        ],
+        "mcp": "https://mcp.context7.com/mcp",
+        "sign_in": "none",
+        "tools": null
+      }
+    },
+    {
+      "name": "deepwiki",
+      "kind": "connector",
+      "api": 2,
+      "title": "DeepWiki",
+      "about": "Search and read documentation for public GitHub repositories on DeepWiki",
+      "files": [
+        {
+          "path": "deepwiki.lua",
+          "sha256": "7987f9030ebf762769fd74bebf0b5d831fc6a3d5f691924e4e72318137b22b20",
+          "at": "files/7987f9030ebf762769fd74bebf0b5d831fc6a3d5f691924e4e72318137b22b20.lua"
+        }
+      ],
+      "connector": {
+        "hosts": [
+          "mcp.deepwiki.com"
+        ],
+        "mcp": "https://mcp.deepwiki.com/mcp",
+        "sign_in": "none",
+        "tools": null
+      }
+    },
+    {
+      "name": "discord",
+      "kind": "connector",
+      "api": 1,
+      "title": "Discord",
+      "about": "Servers, channels and messages in Discord: read, post, reply, react and delete",
+      "files": [
+        {
+          "path": "discord.lua",
+          "sha256": "84dc8503d1adef818a5c0737d98d11029af361e1a66b519c3d30554ab1b9867b",
+          "at": "files/84dc8503d1adef818a5c0737d98d11029af361e1a66b519c3d30554ab1b9867b.lua"
+        }
+      ],
+      "connector": {
+        "hosts": [
+          "discord.com"
         ],
         "sign_in": "key",
         "tools": [
           {
-            "name": "search",
-            "about": "Search issues and pull requests, with GitHub's search words, such as: repo:octocat/hello-world is:open is:issue label:bug crash"
+            "name": "servers",
+            "about": "List Discord servers the bot is in, with their ids"
           },
           {
-            "name": "read",
-            "about": "Read an issue or a pull request, with its latest comments"
+            "name": "channels",
+            "about": "List channels in a Discord server, with their ids and names"
           },
           {
-            "name": "create_issue",
-            "about": "Open an issue",
+            "name": "messages",
+            "about": "Read recent messages in a Discord channel, newest first"
+          },
+          {
+            "name": "post",
+            "about": "Post a message to a Discord channel. Everyone in the channel can see it.",
             "write": true
           },
           {
-            "name": "comment",
-            "about": "Comment on an issue or a pull request",
+            "name": "reply",
+            "about": "Reply to a message in a Discord channel",
+            "write": true
+          },
+          {
+            "name": "react",
+            "about": "Add an emoji reaction to a Discord message",
+            "write": true
+          },
+          {
+            "name": "delete_message",
+            "about": "Delete a message in a Discord channel",
             "write": true
           }
         ]
+      }
+    },
+    {
+      "name": "figma",
+      "kind": "connector",
+      "api": 2,
+      "title": "Figma",
+      "about": "Designs, components, variables and styles in Figma",
+      "files": [
+        {
+          "path": "figma.lua",
+          "sha256": "c476859c88048d4cf1e11e3a8b09ac33066372022b6e0c4748b5b1ec839c1b1d",
+          "at": "files/c476859c88048d4cf1e11e3a8b09ac33066372022b6e0c4748b5b1ec839c1b1d.lua"
+        }
+      ],
+      "connector": {
+        "hosts": [
+          "mcp.figma.com"
+        ],
+        "mcp": "https://mcp.figma.com/mcp",
+        "sign_in": "oauth",
+        "tools": null
+      }
+    },
+    {
+      "name": "github",
+      "kind": "connector",
+      "api": 2,
+      "title": "GitHub",
+      "about": "Repositories, issues, pull requests, code and workflows on GitHub",
+      "files": [
+        {
+          "path": "github.lua",
+          "sha256": "edf4834d9ebf7278a9ca54c1b0b2bd925f7863e038a3efd0d736170e52379ee7",
+          "at": "files/edf4834d9ebf7278a9ca54c1b0b2bd925f7863e038a3efd0d736170e52379ee7.lua"
+        }
+      ],
+      "connector": {
+        "hosts": [
+          "api.githubcopilot.com"
+        ],
+        "mcp": "https://api.githubcopilot.com/mcp/",
+        "sign_in": "oauth",
+        "tools": null
+      }
+    },
+    {
+      "name": "gitlab",
+      "kind": "connector",
+      "api": 2,
+      "title": "GitLab",
+      "about": "Projects, issues, merge requests and pipelines on GitLab",
+      "files": [
+        {
+          "path": "gitlab.lua",
+          "sha256": "277d8edb7f6cd05b0e7b914fd714009d61dd5072a2c7c1a62f246891514d174c",
+          "at": "files/277d8edb7f6cd05b0e7b914fd714009d61dd5072a2c7c1a62f246891514d174c.lua"
+        }
+      ],
+      "connector": {
+        "hosts": [
+          "gitlab.com"
+        ],
+        "mcp": "https://gitlab.com/api/v4/mcp",
+        "sign_in": "oauth",
+        "tools": null
       }
     },
     {
@@ -363,6 +641,183 @@
       }
     },
     {
+      "name": "granola",
+      "kind": "connector",
+      "api": 2,
+      "title": "Granola",
+      "about": "Meeting notes and transcripts in Granola: search and read",
+      "files": [
+        {
+          "path": "granola.lua",
+          "sha256": "59447231ec2c9d69d1153633088bc002fbf626e2b980d26252ef3ad2b302c6a5",
+          "at": "files/59447231ec2c9d69d1153633088bc002fbf626e2b980d26252ef3ad2b302c6a5.lua"
+        }
+      ],
+      "connector": {
+        "hosts": [
+          "mcp.granola.ai"
+        ],
+        "mcp": "https://mcp.granola.ai/mcp",
+        "sign_in": "oauth",
+        "tools": null
+      }
+    },
+    {
+      "name": "intercom",
+      "kind": "connector",
+      "api": 2,
+      "title": "Intercom",
+      "about": "Conversations, contacts and help articles in Intercom",
+      "files": [
+        {
+          "path": "intercom.lua",
+          "sha256": "856fb205625284a8c9479c16801a509bbed5a3267521fa4e7dd22b32194f59c9",
+          "at": "files/856fb205625284a8c9479c16801a509bbed5a3267521fa4e7dd22b32194f59c9.lua"
+        }
+      ],
+      "connector": {
+        "hosts": [
+          "mcp.intercom.com"
+        ],
+        "mcp": "https://mcp.intercom.com/mcp",
+        "sign_in": "oauth",
+        "tools": null
+      }
+    },
+    {
+      "name": "linear",
+      "kind": "connector",
+      "api": 2,
+      "title": "Linear",
+      "about": "Issues, projects, cycles and teams in Linear: search, read, create and update",
+      "files": [
+        {
+          "path": "linear.lua",
+          "sha256": "da6c47b78381588d2f58b7f7b46e7a398e0a0d9956505bdbce9c217a24284f70",
+          "at": "files/da6c47b78381588d2f58b7f7b46e7a398e0a0d9956505bdbce9c217a24284f70.lua"
+        }
+      ],
+      "connector": {
+        "hosts": [
+          "mcp.linear.app"
+        ],
+        "mcp": "https://mcp.linear.app/mcp",
+        "sign_in": "oauth",
+        "tools": null
+      }
+    },
+    {
+      "name": "microsoft_learn",
+      "kind": "connector",
+      "api": 2,
+      "title": "Microsoft Learn",
+      "about": "Search and read official Microsoft documentation, API references and code samples",
+      "files": [
+        {
+          "path": "microsoft_learn.lua",
+          "sha256": "81f53f43199c2498f627fb18decc797544abd03cdd7da4e738d35d1df261f5f6",
+          "at": "files/81f53f43199c2498f627fb18decc797544abd03cdd7da4e738d35d1df261f5f6.lua"
+        }
+      ],
+      "folder": "microsoft",
+      "connector": {
+        "hosts": [
+          "learn.microsoft.com"
+        ],
+        "mcp": "https://learn.microsoft.com/api/mcp",
+        "sign_in": "none",
+        "tools": null
+      }
+    },
+    {
+      "name": "miro",
+      "kind": "connector",
+      "api": 2,
+      "title": "Miro",
+      "about": "Boards, diagrams and sticky notes in Miro: search, read and create",
+      "files": [
+        {
+          "path": "miro.lua",
+          "sha256": "74bd4c3effea90c4368b06888236b3ea3a06bc799a00f35e0ad3acd5994a4dcc",
+          "at": "files/74bd4c3effea90c4368b06888236b3ea3a06bc799a00f35e0ad3acd5994a4dcc.lua"
+        }
+      ],
+      "connector": {
+        "hosts": [
+          "mcp.miro.com"
+        ],
+        "mcp": "https://mcp.miro.com/",
+        "sign_in": "oauth",
+        "tools": null
+      }
+    },
+    {
+      "name": "monday",
+      "kind": "connector",
+      "api": 2,
+      "title": "monday.com",
+      "about": "Boards, items and updates in monday.com: search, read and update",
+      "files": [
+        {
+          "path": "monday.lua",
+          "sha256": "330e78134c7ff6bd1a3ed0c439e0d6b32bfe2994dc39a0da9ebc3cc8e77c281c",
+          "at": "files/330e78134c7ff6bd1a3ed0c439e0d6b32bfe2994dc39a0da9ebc3cc8e77c281c.lua"
+        }
+      ],
+      "connector": {
+        "hosts": [
+          "mcp.monday.com"
+        ],
+        "mcp": "https://mcp.monday.com/mcp",
+        "sign_in": "oauth",
+        "tools": null
+      }
+    },
+    {
+      "name": "neon",
+      "kind": "connector",
+      "api": 2,
+      "title": "Neon",
+      "about": "Serverless Postgres projects, branches and SQL queries on Neon",
+      "files": [
+        {
+          "path": "neon.lua",
+          "sha256": "3c48774fd17b75abcbc04d30e3baa29468421740a836a74df955826ce8d9e30d",
+          "at": "files/3c48774fd17b75abcbc04d30e3baa29468421740a836a74df955826ce8d9e30d.lua"
+        }
+      ],
+      "connector": {
+        "hosts": [
+          "mcp.neon.tech"
+        ],
+        "mcp": "https://mcp.neon.tech/mcp",
+        "sign_in": "oauth",
+        "tools": null
+      }
+    },
+    {
+      "name": "notion",
+      "kind": "connector",
+      "api": 2,
+      "title": "Notion",
+      "about": "Pages, databases and comments in Notion: search, read, create and update",
+      "files": [
+        {
+          "path": "notion.lua",
+          "sha256": "0263b7ad15d4179b447f0c5d30fa18932c2555b6be2050e0cb77a64b0d083d31",
+          "at": "files/0263b7ad15d4179b447f0c5d30fa18932c2555b6be2050e0cb77a64b0d083d31.lua"
+        }
+      ],
+      "connector": {
+        "hosts": [
+          "mcp.notion.com"
+        ],
+        "mcp": "https://mcp.notion.com/mcp",
+        "sign_in": "oauth",
+        "tools": null
+      }
+    },
+    {
       "name": "onedrive",
       "kind": "connector",
       "api": 1,
@@ -507,6 +962,50 @@
       }
     },
     {
+      "name": "posthog",
+      "kind": "connector",
+      "api": 2,
+      "title": "PostHog",
+      "about": "Product analytics, insights, feature flags and experiments in PostHog",
+      "files": [
+        {
+          "path": "posthog.lua",
+          "sha256": "f2f0d217d62a7c043c36f77c2f777dbbd79f9bd2cb27bc1bf36d864b7bb848b2",
+          "at": "files/f2f0d217d62a7c043c36f77c2f777dbbd79f9bd2cb27bc1bf36d864b7bb848b2.lua"
+        }
+      ],
+      "connector": {
+        "hosts": [
+          "mcp.posthog.com"
+        ],
+        "mcp": "https://mcp.posthog.com/mcp",
+        "sign_in": "oauth",
+        "tools": null
+      }
+    },
+    {
+      "name": "sentry",
+      "kind": "connector",
+      "api": 2,
+      "title": "Sentry",
+      "about": "Issues, stack traces, releases, alerts and performance data in Sentry",
+      "files": [
+        {
+          "path": "sentry.lua",
+          "sha256": "b0eabea2358115589be5b8f6a92a9c8d77189f43ef464b2edb6e61e80cb1f8ee",
+          "at": "files/b0eabea2358115589be5b8f6a92a9c8d77189f43ef464b2edb6e61e80cb1f8ee.lua"
+        }
+      ],
+      "connector": {
+        "hosts": [
+          "mcp.sentry.dev"
+        ],
+        "mcp": "https://mcp.sentry.dev/mcp",
+        "sign_in": "oauth",
+        "tools": null
+      }
+    },
+    {
       "name": "sharepoint",
       "kind": "connector",
       "api": 1,
@@ -584,6 +1083,103 @@
       }
     },
     {
+      "name": "slack",
+      "kind": "connector",
+      "api": 1,
+      "title": "Slack",
+      "about": "Channels, messages and threads in Slack: read, search, post, reply and react",
+      "files": [
+        {
+          "path": "slack.lua",
+          "sha256": "9ebab2970c0b1aec762edca7753dfaa0d5a423414273eeb0744efeaa1f2b013b",
+          "at": "files/9ebab2970c0b1aec762edca7753dfaa0d5a423414273eeb0744efeaa1f2b013b.lua"
+        }
+      ],
+      "connector": {
+        "hosts": [
+          "slack.com"
+        ],
+        "sign_in": "key",
+        "tools": [
+          {
+            "name": "channels",
+            "about": "List Slack channels or direct messages, with their ids and names"
+          },
+          {
+            "name": "messages",
+            "about": "Read recent messages in a channel, newest first. Use thread to read a message's replies."
+          },
+          {
+            "name": "thread",
+            "about": "Read a message and all replies in its thread"
+          },
+          {
+            "name": "search",
+            "about": "Search Slack messages, such as: in:#general invoice from:@ann. Requires a User token (xoxp-) with search:read."
+          },
+          {
+            "name": "post",
+            "about": "Post a message to a Slack channel. Everyone in the channel can see it.",
+            "write": true
+          },
+          {
+            "name": "reply",
+            "about": "Reply in a Slack thread",
+            "write": true
+          },
+          {
+            "name": "react",
+            "about": "Add an emoji reaction to a Slack message",
+            "write": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "stripe",
+      "kind": "connector",
+      "api": 2,
+      "title": "Stripe",
+      "about": "Customers, payments, invoices, products and subscriptions in Stripe",
+      "files": [
+        {
+          "path": "stripe.lua",
+          "sha256": "30bde7c3cf7552edc33dd5b14097bf2d470b0d55279650ee41e929498bb9c1d5",
+          "at": "files/30bde7c3cf7552edc33dd5b14097bf2d470b0d55279650ee41e929498bb9c1d5.lua"
+        }
+      ],
+      "connector": {
+        "hosts": [
+          "mcp.stripe.com"
+        ],
+        "mcp": "https://mcp.stripe.com",
+        "sign_in": "oauth",
+        "tools": null
+      }
+    },
+    {
+      "name": "supabase",
+      "kind": "connector",
+      "api": 2,
+      "title": "Supabase",
+      "about": "Projects, Postgres databases, migrations, edge functions and logs on Supabase",
+      "files": [
+        {
+          "path": "supabase.lua",
+          "sha256": "f6837852924b714469594810f2b49e4235cc256a98d7b146570d5ad7417dbcfe",
+          "at": "files/f6837852924b714469594810f2b49e4235cc256a98d7b146570d5ad7417dbcfe.lua"
+        }
+      ],
+      "connector": {
+        "hosts": [
+          "mcp.supabase.com"
+        ],
+        "mcp": "https://mcp.supabase.com/mcp",
+        "sign_in": "oauth",
+        "tools": null
+      }
+    },
+    {
       "name": "teams",
       "kind": "connector",
       "api": 1,
@@ -647,6 +1243,94 @@
             "write": true
           }
         ]
+      }
+    },
+    {
+      "name": "todoist",
+      "kind": "connector",
+      "api": 2,
+      "title": "Todoist",
+      "about": "Tasks, projects and labels in Todoist: search, read, create and complete",
+      "files": [
+        {
+          "path": "todoist.lua",
+          "sha256": "650c1bbe0a277eb34a8429730ef521fcfd2ae2786162b00b33fa4a4d5df11576",
+          "at": "files/650c1bbe0a277eb34a8429730ef521fcfd2ae2786162b00b33fa4a4d5df11576.lua"
+        }
+      ],
+      "connector": {
+        "hosts": [
+          "ai.todoist.net"
+        ],
+        "mcp": "https://ai.todoist.net/mcp",
+        "sign_in": "oauth",
+        "tools": null
+      }
+    },
+    {
+      "name": "vercel",
+      "kind": "connector",
+      "api": 2,
+      "title": "Vercel",
+      "about": "Projects, deployments, domains and logs on Vercel",
+      "files": [
+        {
+          "path": "vercel.lua",
+          "sha256": "731840d9258c442958b662d35711f6ce7eb329ad37c06f19e2ff6bdad4dae741",
+          "at": "files/731840d9258c442958b662d35711f6ce7eb329ad37c06f19e2ff6bdad4dae741.lua"
+        }
+      ],
+      "connector": {
+        "hosts": [
+          "mcp.vercel.com"
+        ],
+        "mcp": "https://mcp.vercel.com",
+        "sign_in": "oauth",
+        "tools": null
+      }
+    },
+    {
+      "name": "webflow",
+      "kind": "connector",
+      "api": 2,
+      "title": "Webflow",
+      "about": "Sites, CMS collections, items and pages in Webflow",
+      "files": [
+        {
+          "path": "webflow.lua",
+          "sha256": "3d984b3757dd74669a1318ed77887973783f963141698bd2e00bf719998a12a9",
+          "at": "files/3d984b3757dd74669a1318ed77887973783f963141698bd2e00bf719998a12a9.lua"
+        }
+      ],
+      "connector": {
+        "hosts": [
+          "mcp.webflow.com"
+        ],
+        "mcp": "https://mcp.webflow.com/mcp",
+        "sign_in": "oauth",
+        "tools": null
+      }
+    },
+    {
+      "name": "zapier",
+      "kind": "connector",
+      "api": 2,
+      "title": "Zapier",
+      "about": "Connected apps and actions configured in Zapier MCP",
+      "files": [
+        {
+          "path": "zapier.lua",
+          "sha256": "705fd5e5934a75b8904d09c3ca585f2e2642a33937bc5850900fe46a4f132657",
+          "at": "files/705fd5e5934a75b8904d09c3ca585f2e2642a33937bc5850900fe46a4f132657.lua"
+        }
+      ],
+      "connector": {
+        "hosts": [
+          "mcp.zapier.com"
+        ],
+        "mcp": "https://mcp.zapier.com/api/v1/connect",
+        "sign_in": "oauth",
+        "tools": null
       }
     }
   ]
