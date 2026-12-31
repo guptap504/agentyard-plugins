@@ -93,81 +93,14 @@ func readJSONBody(t *testing.T, r *http.Request) map[string]any {
 
 func TestGitHub(t *testing.T) {
 	c := loadPlugin(t, "github")
-	var calls int
-	client := standIn(t, func(w http.ResponseWriter, r *http.Request) {
-		calls++
-		if r.Header.Get("X-Host") != "api.github.com" || r.Header.Get("Authorization") != "Bearer gh-tok" {
-			w.WriteHeader(401)
-			writeJSON(w, map[string]any{"message": "Bad credentials"})
-			return
-		}
-		switch {
-		case r.Method == "GET" && r.URL.Path == "/search/issues":
-			if got := r.URL.Query().Get("per_page"); got != "50" {
-				t.Errorf("per_page = %q, want 50", got)
-			}
-			writeJSON(w, map[string]any{
-				"total_count": 1,
-				"items": []any{map[string]any{
-					"repository_url": "https://api.github.com/repos/octocat/hello",
-					"number": 7, "title": "Bug", "state": "open",
-					"user": map[string]any{"login": "ann"}, "comments": 2,
-					"updated_at": "2026-01-01T00:00:00Z", "html_url": "https://github.com/octocat/hello/issues/7",
-				}},
-			})
-		case r.Method == "GET" && r.URL.Path == "/repos/octocat/hello/issues/7":
-			writeJSON(w, map[string]any{
-				"number": 7, "title": "Bug", "state": "open", "body": "Details",
-				"user": map[string]any{"login": "ann"}, "comments": 120,
-				"html_url": "https://github.com/octocat/hello/issues/7",
-			})
-		case r.Method == "GET" && r.URL.Path == "/repos/octocat/hello/issues/7/comments":
-			if r.URL.Query().Get("page") != "3" {
-				t.Errorf("comments page = %q, want 3", r.URL.Query().Get("page"))
-			}
-			writeJSON(w, []any{map[string]any{
-				"user": map[string]any{"login": "bob"}, "created_at": "2026-01-02T00:00:00Z", "body": "Fixed",
-			}})
-		case r.Method == "POST" && r.URL.Path == "/repos/octocat/hello/issues":
-			m := readJSONBody(t, r)
-			if m["title"] != "New" {
-				t.Errorf("title = %v", m["title"])
-			}
-			writeJSON(w, map[string]any{"number": 8, "html_url": "https://github.com/octocat/hello/issues/8"})
-		case r.Method == "POST" && r.URL.Path == "/repos/octocat/hello/issues/7/comments":
-			writeJSON(w, map[string]any{"html_url": "https://github.com/octocat/hello/issues/7#c1"})
-		default:
-			t.Errorf("unexpected request %s %s", r.Method, r.URL.Path)
-			w.WriteHeader(404)
-		}
-	})
-
-	if msg := callErr(t, c, client, "wrong-tok", "search", map[string]any{"query": "bug"}); !strings.Contains(msg, "Bad credentials") {
-		t.Fatalf("wrong key msg = %q", msg)
+	if c.API != 2 || c.MCP != "https://api.githubcopilot.com/mcp/" {
+		t.Fatalf("unexpected github connector: api=%d mcp=%q", c.API, c.MCP)
 	}
-	out := callJSON(t, c, client, "gh-tok", "search", map[string]any{"query": "bug", "limit": 99})
-	if !strings.Contains(out, `"repo":"octocat/hello"`) {
-		t.Fatalf("search = %s", out)
+	if c.Sign.Kind != SignOAuth || c.Sign.Authorize != "https://github.com/login/oauth/authorize" || c.Sign.Token != "https://github.com/login/oauth/access_token" {
+		t.Fatalf("unexpected github sign_in: %+v", c.Sign)
 	}
-	out = callJSON(t, c, client, "gh-tok", "read", map[string]any{"repo": "octocat/hello", "number": 7})
-	if !strings.Contains(out, `"text":"Fixed"`) {
-		t.Fatalf("read = %s", out)
-	}
-	out = callJSON(t, c, client, "gh-tok", "create_issue", map[string]any{"repo": "octocat/hello", "title": "New", "labels": []string{"bug"}})
-	if !strings.Contains(out, `"number":8`) {
-		t.Fatalf("create_issue = %s", out)
-	}
-	out = callJSON(t, c, client, "gh-tok", "comment", map[string]any{"repo": "octocat/hello", "number": 7, "text": "Hi"})
-	if !strings.Contains(out, `#c1`) {
-		t.Fatalf("comment = %s", out)
-	}
-
-	before := calls
-	for _, bad := range []string{"../x", "a/b/c", "onlyone", "../..", "a/.."} {
-		callErr(t, c, client, "gh-tok", "read", map[string]any{"repo": bad, "number": 1})
-	}
-	if calls != before {
-		t.Fatalf("bad repo names made %d HTTP calls, want 0", calls-before)
+	if !strings.Contains(c.Setup, "http://127.0.0.1") {
+		t.Fatalf("github setup missing loopback callback URL: %q", c.Setup)
 	}
 }
 
@@ -833,4 +766,176 @@ func TestSharePoint(t *testing.T) {
 	if !strings.Contains(out, fmt.Sprintf("Deleted item %s", "9")) {
 		t.Fatalf("delete_item = %s", out)
 	}
+}
+
+func TestSlack(t *testing.T) {
+	c := loadPlugin(t, "slack")
+	var mutated bool
+	var calls int
+	client := standIn(t, func(w http.ResponseWriter, r *http.Request) {
+		calls++
+		if r.Header.Get("X-Host") != "slack.com" || r.Header.Get("Authorization") != "Bearer sl-tok" {
+			w.WriteHeader(401)
+			return
+		}
+		switch {
+		case r.Method == "GET" && r.URL.Path == "/api/conversations.list":
+			writeJSON(w, map[string]any{
+				"ok": true,
+				"channels": []any{map[string]any{
+					"id": "C123", "name": "general", "is_member": true, "num_members": 5,
+					"topic": map[string]any{"value": "Team chat"},
+				}},
+			})
+		case r.Method == "GET" && r.URL.Path == "/api/conversations.info":
+			writeJSON(w, map[string]any{"ok": true, "channel": map[string]any{"id": "C123", "name": "general"}})
+		case r.Method == "GET" && r.URL.Path == "/api/conversations.history":
+			writeJSON(w, map[string]any{
+				"ok": true, "has_more": false,
+				"messages": []any{
+					map[string]any{"ts": "1700000000.000100", "user": "U1", "text": "Hello", "reply_count": 2},
+					map[string]any{"ts": "1700000000.000200", "user": "U1", "text": "Second"},
+				},
+			})
+		case r.Method == "GET" && r.URL.Path == "/api/users.info":
+			writeJSON(w, map[string]any{"ok": true, "user": map[string]any{"name": "ann", "profile": map[string]any{"display_name": "Ann"}}})
+		case r.Method == "GET" && r.URL.Path == "/api/conversations.replies":
+			writeJSON(w, map[string]any{"ok": true, "messages": []any{
+				map[string]any{"ts": "1700000000.000100", "user": "U1", "text": "Hello"},
+				map[string]any{"ts": "1700000001.000100", "user": "U1", "text": "Reply", "thread_ts": "1700000000.000100"},
+			}})
+		case r.Method == "GET" && r.URL.Path == "/api/search.messages":
+			if r.URL.Query().Get("query") == "botfail" {
+				writeJSON(w, map[string]any{"ok": false, "error": "not_allowed_token_type"})
+				return
+			}
+			writeJSON(w, map[string]any{"ok": true, "messages": map[string]any{
+				"total": 1,
+				"matches": []any{map[string]any{
+					"channel": map[string]any{"id": "C123", "name": "general"},
+					"ts": "1700000000.000100", "username": "ann", "text": "invoice", "permalink": "https://slack.com/p1",
+				}},
+			}})
+		case r.Method == "POST" && r.URL.Path == "/api/chat.postMessage":
+			mutated = true
+			m := readJSONBody(t, r)
+			writeJSON(w, map[string]any{"ok": true, "channel": m["channel"], "ts": "1700000002.000100"})
+		case r.Method == "POST" && r.URL.Path == "/api/reactions.add":
+			mutated = true
+			m := readJSONBody(t, r)
+			if m["name"] != "thumbsup" {
+				t.Errorf("emoji name = %v, want thumbsup", m["name"])
+			}
+			writeJSON(w, map[string]any{"ok": true})
+		default:
+			t.Errorf("unexpected %s %s", r.Method, r.URL.Path)
+			w.WriteHeader(404)
+		}
+	})
+
+	out := callJSON(t, c, client, "sl-tok", "channels", map[string]any{})
+	if !strings.Contains(out, `"name":"general"`) {
+		t.Fatalf("channels = %s", out)
+	}
+	out = callJSON(t, c, client, "sl-tok", "messages", map[string]any{"channel": "C123"})
+	if !strings.Contains(out, `"by":"Ann"`) {
+		t.Fatalf("messages = %s", out)
+	}
+	out = callJSON(t, c, client, "sl-tok", "thread", map[string]any{"channel": "C123", "ts": "1700000000.000100"})
+	if !strings.Contains(out, `"text":"Reply"`) {
+		t.Fatalf("thread = %s", out)
+	}
+	if msg := callErr(t, c, client, "sl-tok", "search", map[string]any{"query": "botfail"}); !strings.Contains(msg, "User token") {
+		t.Fatalf("bot token search err = %q", msg)
+	}
+	out = callJSON(t, c, client, "sl-tok", "search", map[string]any{"query": "invoice"})
+	if !strings.Contains(out, `"total":1`) {
+		t.Fatalf("search = %s", out)
+	}
+
+	before := calls
+	callErr(t, c, client, "sl-tok", "messages", map[string]any{"channel": "../bad"})
+	callErr(t, c, client, "sl-tok", "thread", map[string]any{"channel": "C123", "ts": "not-a-ts"})
+	if calls != before {
+		t.Fatalf("bad ids made %d HTTP calls, want 0", calls-before)
+	}
+
+	callErr(t, c, client, "sl-tok", "post", map[string]any{"channel": "C123", "channel_name": "wrong", "text": "Hi"})
+	if mutated {
+		t.Fatal("post mutated despite wrong channel_name")
+	}
+	callJSON(t, c, client, "sl-tok", "post", map[string]any{"channel": "C123", "channel_name": "general", "text": "Hi"})
+	callJSON(t, c, client, "sl-tok", "reply", map[string]any{"channel": "C123", "channel_name": "general", "ts": "1700000000.000100", "text": "On it"})
+	callJSON(t, c, client, "sl-tok", "react", map[string]any{"channel": "C123", "channel_name": "general", "ts": "1700000000.000100", "emoji": ":thumbsup:"})
+}
+
+func TestDiscord(t *testing.T) {
+	c := loadPlugin(t, "discord")
+	var mutated bool
+	var calls int
+	client := standIn(t, func(w http.ResponseWriter, r *http.Request) {
+		calls++
+		if r.Header.Get("X-Host") != "discord.com" || r.Header.Get("Authorization") != "Bot disc-tok" {
+			w.WriteHeader(401)
+			return
+		}
+		switch {
+		case r.Method == "GET" && r.URL.Path == "/api/v10/users/@me/guilds":
+			writeJSON(w, []any{map[string]any{"id": "100", "name": "DevServer"}})
+		case r.Method == "GET" && r.URL.Path == "/api/v10/guilds/100/channels":
+			writeJSON(w, []any{map[string]any{"id": "200", "name": "general", "type": 0, "topic": "Chat"}})
+		case r.Method == "GET" && r.URL.Path == "/api/v10/channels/200":
+			writeJSON(w, map[string]any{"id": "200", "name": "general", "type": 0})
+		case r.Method == "GET" && r.URL.Path == "/api/v10/channels/200/messages":
+			writeJSON(w, []any{map[string]any{
+				"id": "300", "content": "Hello Discord", "timestamp": "2026-01-01T00:00:00Z",
+				"author": map[string]any{"username": "ann", "global_name": "Ann"},
+			}})
+		case r.Method == "GET" && r.URL.Path == "/api/v10/channels/200/messages/300":
+			writeJSON(w, map[string]any{"id": "300", "content": "Hello Discord"})
+		case r.Method == "POST" && r.URL.Path == "/api/v10/channels/200/messages":
+			mutated = true
+			writeJSON(w, map[string]any{"id": "301", "channel_id": "200"})
+		case r.Method == "PUT" && strings.HasPrefix(r.URL.Path, "/api/v10/channels/200/messages/300/reactions/"):
+			mutated = true
+			w.WriteHeader(204)
+		case r.Method == "DELETE" && r.URL.Path == "/api/v10/channels/200/messages/300":
+			mutated = true
+			w.WriteHeader(204)
+		default:
+			t.Errorf("unexpected %s %s", r.Method, r.URL.Path)
+			w.WriteHeader(404)
+		}
+	})
+
+	out := callJSON(t, c, client, "disc-tok", "servers", map[string]any{})
+	if !strings.Contains(out, `"name":"DevServer"`) {
+		t.Fatalf("servers = %s", out)
+	}
+	out = callJSON(t, c, client, "disc-tok", "channels", map[string]any{"server": "100"})
+	if !strings.Contains(out, `"kind":"text"`) {
+		t.Fatalf("channels = %s", out)
+	}
+	out = callJSON(t, c, client, "disc-tok", "messages", map[string]any{"channel": "200"})
+	if !strings.Contains(out, `"by":"Ann (@ann)"`) {
+		t.Fatalf("messages = %s", out)
+	}
+
+	before := calls
+	callErr(t, c, client, "disc-tok", "channels", map[string]any{"server": "../bad"})
+	callErr(t, c, client, "disc-tok", "post", map[string]any{"channel": "200", "channel_name": "general", "text": strings.Repeat("a", 2001)})
+	if calls != before {
+		t.Fatalf("invalid inputs made %d HTTP calls, want 0", calls-before)
+	}
+
+	callErr(t, c, client, "disc-tok", "post", map[string]any{"channel": "200", "channel_name": "wrong", "text": "Hi"})
+	callErr(t, c, client, "disc-tok", "delete_message", map[string]any{"channel": "200", "channel_name": "general", "message": "300", "text": "Wrong text"})
+	if mutated {
+		t.Fatal("mutated despite wrong channel_name or message text")
+	}
+
+	callJSON(t, c, client, "disc-tok", "post", map[string]any{"channel": "200", "channel_name": "general", "text": "Hi"})
+	callJSON(t, c, client, "disc-tok", "reply", map[string]any{"channel": "200", "channel_name": "general", "message": "300", "text": "Replying"})
+	callJSON(t, c, client, "disc-tok", "react", map[string]any{"channel": "200", "channel_name": "general", "message": "300", "emoji": "👍"})
+	callJSON(t, c, client, "disc-tok", "delete_message", map[string]any{"channel": "200", "channel_name": "general", "message": "300", "text": "Hello Discord"})
 }

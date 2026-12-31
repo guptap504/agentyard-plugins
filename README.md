@@ -4,19 +4,48 @@ Plugins for [agentyard](https://github.com/guptap504/agentyard), one folder each
 
 | | |
 |---|---|
-| [github](github/github.lua) | Search and read issues and pull requests, create an issue, comment |
+| [airtable](airtable/airtable.lua) | Bases, tables, records and comments in Airtable *(MCP)* |
+| [atlassian](atlassian/atlassian.lua) | Jira issues and Confluence pages in Atlassian *(MCP)* |
+| [aws_knowledge](aws_knowledge/aws_knowledge.lua) | Search and read official AWS documentation *(MCP, no sign-in)* |
+| [calendly](calendly/calendly.lua) | Scheduling, events and contacts in Calendly *(MCP)* |
+| [canva](canva/canva.lua) | Designs, templates, folders and assets in Canva *(MCP)* |
+| [clickup](clickup/clickup.lua) | Tasks, lists, spaces and docs in ClickUp *(MCP)* |
+| [cloudflare](cloudflare/cloudflare.lua) | Workers, DNS, R2, KV and account resources on Cloudflare *(MCP)* |
+| [context7](context7/context7.lua) | Up-to-date documentation and code examples for libraries *(MCP, no sign-in)* |
+| [deepwiki](deepwiki/deepwiki.lua) | Search and read documentation for public GitHub repos *(MCP, no sign-in)* |
+| [discord](discord/discord.lua) | Servers, channels and messages in Discord: read, post, reply, react and delete *(stand-in tested only)* |
+| [figma](figma/figma.lua) | Designs, components, variables and styles in Figma *(MCP)* |
+| [github](github/github.lua) | Repositories, issues, pull requests, code and workflows on GitHub *(MCP)* |
+| [gitlab](gitlab/gitlab.lua) | Projects, issues, merge requests and pipelines on GitLab *(MCP)* |
 | [gmail](google/gmail/gmail.lua) | Find and read mail, write drafts, send |
 | [google_calendar](google/google_calendar/google_calendar.lua) | See what's on and when people are free, create and change events, answer invitations |
 | [google_docs](google/google_docs/google_docs.lua) | Read documents, add to them, change words in place, create them |
 | [google_drive](google/google_drive/google_drive.lua) | Find and read files, create, replace, move and share them |
 | [google_sheets](google/google_sheets/google_sheets.lua) | Read and write cells, add rows, create spreadsheets |
 | [google_slides](google/google_slides/google_slides.lua) | Read presentations, add, change and move slides, create them |
+| [granola](granola/granola.lua) | Meeting notes and transcripts in Granola *(MCP)* |
+| [intercom](intercom/intercom.lua) | Conversations, contacts and help articles in Intercom *(MCP)* |
+| [linear](linear/linear.lua) | Issues, projects, cycles and teams in Linear *(MCP)* |
+| [microsoft_learn](microsoft/microsoft_learn/microsoft_learn.lua) | Search and read official Microsoft documentation *(MCP, no sign-in)* |
+| [miro](miro/miro.lua) | Boards, diagrams and sticky notes in Miro *(MCP)* |
+| [monday](monday/monday.lua) | Boards, items and updates in monday.com *(MCP)* |
+| [neon](neon/neon.lua) | Serverless Postgres projects, branches and SQL queries on Neon *(MCP)* |
+| [notion](notion/notion.lua) | Pages, databases and comments in Notion *(MCP)* |
 | [onedrive](microsoft/onedrive/onedrive.lua) | Find, list and read files, create, replace, move, trash and share them *(stand-in tested only)* |
 | [outlook](microsoft/outlook/outlook.lua) | Find and read mail, write drafts and send, see what's on and manage events *(stand-in tested only)* |
+| [posthog](posthog/posthog.lua) | Product analytics, insights, feature flags and experiments in PostHog *(MCP)* |
+| [sentry](sentry/sentry.lua) | Issues, stack traces, releases, alerts and performance data in Sentry *(MCP)* |
 | [sharepoint](microsoft/sharepoint/sharepoint.lua) | Find sites, read and write files in libraries, read and change list items *(stand-in tested only)* |
+| [slack](slack/slack.lua) | Channels, messages and threads in Slack: read, search, post, reply and react *(stand-in tested only)* |
+| [stripe](stripe/stripe.lua) | Customers, payments, invoices, products and subscriptions in Stripe *(MCP)* |
+| [supabase](supabase/supabase.lua) | Projects, Postgres databases, migrations, edge functions and logs on Supabase *(MCP)* |
 | [teams](microsoft/teams/teams.lua) | Read teams, channels and chats, search messages, post and reply *(stand-in tested only)* |
+| [todoist](todoist/todoist.lua) | Tasks, projects and labels in Todoist *(MCP)* |
+| [vercel](vercel/vercel.lua) | Projects, deployments, domains and logs on Vercel *(MCP)* |
+| [webflow](webflow/webflow.lua) | Sites, CMS collections, items and pages in Webflow *(MCP)* |
+| [zapier](zapier/zapier.lua) | Connected apps and actions configured in Zapier MCP *(MCP)* |
 
-*Note: the four Microsoft 365 plugins (OneDrive, Outlook, SharePoint, Teams) have been validated and tested against stand-in servers only, not yet against a live Microsoft Entra / Graph account.*
+*Note: plugins marked **MCP** require agentyard v0.12.2 or newer (their OAuth/discovery endpoints were probed live; GitHub and Notion were tested end-to-end). The four Microsoft 365 Lua plugins, Slack, and Discord have been tested against stand-in servers only.*
 
 **To use one**, open **Connectors** in agentyard and choose **Add**—you can make several connectors from one plugin, one per login. Adding a plugin copies it to `~/.agentyard/connectors`, where you can change it. A newer version here does nothing until you choose **Update**.
 

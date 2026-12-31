@@ -2,7 +2,7 @@
 
 A connector lets agents use a service that isn't on your computer: mail, issues, a calendar, your company's own API. It's made of a plugin: one Lua file, and that's what you write. The user makes connectors of it, one for each login they have there, and names them. Your script doesn't know which one it runs for, so it needs nothing for that. agentyard runs it, adds your sign-in to its requests, and gives agents its tools, the same in every coding agent.
 
-Those people share are in this repository, one folder each—or grouped under a company folder when there are several, such as `google/gmail/gmail.lua`. Three good ones to start from are [github.lua](github/github.lua) (a key), [gmail.lua](google/gmail/gmail.lua) (Google OAuth), and [outlook.lua](microsoft/outlook/outlook.lua) (standard OAuth).
+Those people share are in this repository, one folder each—or grouped under a company folder when there are several, such as `google/gmail/gmail.lua`. Good ones to start from are [slack.lua](slack/slack.lua) (a key), [notion.lua](notion/notion.lua) (MCP server), [gmail.lua](google/gmail/gmail.lua) (Google OAuth), and [outlook.lua](microsoft/outlook/outlook.lua) (standard OAuth).
 
 ## A whole one
 

@@ -1,113 +1,36 @@
--- GitHub: issues and pull requests, with a key.
+-- GitHub: MCP server.
 
 connector {
+  api = 2,
   name = "github",
   title = "GitHub",
-  about = "Issues and pull requests on GitHub",
-  hosts = { "api.github.com" },
-  sign_in = key {},
+  about = "Repositories, issues, pull requests, code and workflows on GitHub",
+  mcp = "https://api.githubcopilot.com/mcp/",
+  sign_in = oauth {
+    authorize = "https://github.com/login/oauth/authorize",
+    token = "https://github.com/login/oauth/access_token",
+    scopes = {
+      "repo",
+      "read:org",
+      "read:user",
+      "user:email",
+      "read:packages",
+      "write:packages",
+      "read:project",
+      "project",
+      "gist",
+      "notifications",
+      "offline_access",
+    },
+    params = { resource = "https://api.githubcopilot.com/mcp/" },
+  },
   setup = [[
-1. Make a [fine-grained token](https://github.com/settings/personal-access-tokens/new) on GitHub.
-2. Under **Repository access**, choose the repositories your agents may use.
-3. Under **Permissions**, add **Issues** and **Pull requests**: read, or read and write if agents may create and comment.
-4. Paste the token below.
+1. Open [New OAuth App](https://github.com/settings/applications/new) on GitHub (*Settings › Developer settings › OAuth Apps*).
+2. Give it a name such as `agentyard`, set **Homepage URL** to `http://127.0.0.1`, and set **Authorization callback URL** to `http://127.0.0.1`.
+3. Choose **Register application**, then copy the **Client ID**.
+4. Choose **Generate a new client secret** and copy the secret (GitHub shows it only once).
+5. Paste both below and choose **Sign in**.
 
-The token is a second limit: agentyard can't do more with it than it allows.
+You can revoke access any time in [your GitHub authorized OAuth apps](https://github.com/settings/applications).
 ]],
-}
-
-local api = "https://api.github.com"
-
-local function repo(name)
-  local owner, repo = name:match("^([%w._-]+)/([%w._-]+)$")
-  if not owner or owner:find("^%.+$") or repo:find("^%.+$") then
-    error("repo is owner/name, such as octocat/hello-world", 0)
-  end
-  return api .. "/repos/" .. owner .. "/" .. repo
-end
-
-local function login(user)
-  return user and user.login
-end
-
-local function line(i)
-  return {
-    repo = i.repository_url and i.repository_url:match("/repos/(.+)$"),
-    number = i.number, title = i.title, state = i.state, by = login(i.user),
-    pull_request = i.pull_request ~= nil, comments = i.comments, updated = i.updated_at, url = i.html_url,
-  }
-end
-
-tool {
-  name = "search",
-  access = "read",
-  about = "Search issues and pull requests, with GitHub's search words, such as: repo:octocat/hello-world is:open is:issue label:bug crash",
-  input = {
-    { name = "query" },
-    { name = "limit", type = "integer", about = "How many, up to 50. 20 if left out.", optional = true },
-  },
-  run = function(a)
-    local r = http.get(api .. "/search/issues", { query = { q = a.query, per_page = math.min(math.max(a.limit or 20, 1), 50) } })
-    local out = {}
-    for _, i in ipairs(r.items) do
-      out[#out + 1] = line(i)
-    end
-    return { total = r.total_count, items = json.list(out) }
-  end,
-}
-
-tool {
-  name = "read",
-  access = "read",
-  about = "Read an issue or a pull request, with its latest comments",
-  input = {
-    { name = "repo", about = "owner/name" },
-    { name = "number", type = "integer" },
-  },
-  run = function(a)
-    local at = repo(a.repo) .. "/issues/" .. a.number
-    local i = http.get(at)
-    local out = line(i)
-    out.text = i.body
-    out.discussion = {}
-    if i.comments > 0 then
-      local last = math.ceil(i.comments / 50)
-      for _, c in ipairs(http.get(at .. "/comments", { query = { per_page = 50, page = last } })) do
-        table.insert(out.discussion, { by = login(c.user), at = c.created_at, text = c.body })
-      end
-    end
-    out.discussion = json.list(out.discussion)
-    return out
-  end,
-}
-
-tool {
-  name = "create_issue",
-  access = "write",
-  about = "Open an issue",
-  input = {
-    { name = "repo", about = "owner/name" },
-    { name = "title" },
-    { name = "text", about = "Markdown", optional = true },
-    { name = "labels", type = "list", optional = true },
-  },
-  run = function(a)
-    local i = http.post(repo(a.repo) .. "/issues", { json = { title = a.title, body = a.text, labels = a.labels } })
-    return { number = i.number, url = i.html_url }
-  end,
-}
-
-tool {
-  name = "comment",
-  access = "write",
-  about = "Comment on an issue or a pull request",
-  input = {
-    { name = "repo", about = "owner/name" },
-    { name = "number", type = "integer" },
-    { name = "text", about = "Markdown" },
-  },
-  run = function(a)
-    local c = http.post(repo(a.repo) .. "/issues/" .. a.number .. "/comments", { json = { body = a.text } })
-    return { url = c.html_url }
-  end,
 }

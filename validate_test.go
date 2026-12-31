@@ -46,8 +46,8 @@ func TestPublish(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if n != 11 {
-		t.Fatalf("published %d plugins, want 11", n)
+	if n != 40 {
+		t.Fatalf("published %d plugins, want 40", n)
 	}
 	idxBytes, err := os.ReadFile(filepath.Join(out, indexFile))
 	if err != nil {
@@ -63,8 +63,8 @@ func TestPublish(t *testing.T) {
 	if len(list) != n {
 		t.Fatalf("readIndex returned %d plugins, want %d", len(list), n)
 	}
-	wantFolders := map[string]string{
-		"github":          "",
+	wantLua := map[string]string{
+		"discord":         "",
 		"gmail":           "google",
 		"google_calendar": "google",
 		"google_docs":     "google",
@@ -74,18 +74,56 @@ func TestPublish(t *testing.T) {
 		"onedrive":        "microsoft",
 		"outlook":         "microsoft",
 		"sharepoint":      "microsoft",
+		"slack":           "",
 		"teams":           "microsoft",
 	}
+	wantMCP := map[string]string{
+		"airtable":        "",
+		"atlassian":       "",
+		"aws_knowledge":   "",
+		"calendly":        "",
+		"canva":           "",
+		"clickup":         "",
+		"cloudflare":      "",
+		"context7":        "",
+		"deepwiki":        "",
+		"figma":           "",
+		"github":          "",
+		"gitlab":          "",
+		"granola":         "",
+		"intercom":        "",
+		"linear":          "",
+		"microsoft_learn": "microsoft",
+		"miro":            "",
+		"monday":          "",
+		"neon":            "",
+		"notion":          "",
+		"posthog":         "",
+		"sentry":          "",
+		"stripe":          "",
+		"supabase":        "",
+		"todoist":         "",
+		"vercel":          "",
+		"webflow":         "",
+		"zapier":          "",
+	}
 	for _, p := range list {
-		want, ok := wantFolders[p.Name]
-		if !ok {
+		if wantFolder, ok := wantLua[p.Name]; ok {
+			if p.Folder != wantFolder {
+				t.Errorf("plugin %s folder = %q, want %q", p.Name, p.Folder, wantFolder)
+			}
+			if p.API != 1 || p.Connector.MCP != "" {
+				t.Errorf("lua plugin %s api=%d mcp=%q, want api=1 mcp=\"\"", p.Name, p.API, p.Connector.MCP)
+			}
+		} else if wantFolder, ok := wantMCP[p.Name]; ok {
+			if p.Folder != wantFolder {
+				t.Errorf("plugin %s folder = %q, want %q", p.Name, p.Folder, wantFolder)
+			}
+			if p.API != 2 || p.Connector.MCP == "" {
+				t.Errorf("mcp plugin %s api=%d mcp=%q, want api=2 non-empty mcp", p.Name, p.API, p.Connector.MCP)
+			}
+		} else {
 			t.Fatalf("unexpected plugin %s", p.Name)
-		}
-		if p.Folder != want {
-			t.Errorf("plugin %s folder = %q, want %q", p.Name, p.Folder, want)
-		}
-		if p.API != 1 {
-			t.Errorf("plugin %s api = %d, want 1", p.Name, p.API)
 		}
 		f, ok := p.script()
 		if !ok {
