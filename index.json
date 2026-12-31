@@ -355,6 +355,289 @@
           }
         ]
       }
+    },
+    {
+      "name": "onedrive",
+      "kind": "connector",
+      "api": 1,
+      "title": "OneDrive",
+      "about": "Files in OneDrive: find, list, read, create, replace, move, trash and share them",
+      "files": [
+        {
+          "path": "onedrive.lua",
+          "sha256": "2f3d6a0b27a7122ca9051f39ace0b52dc012d86105e4148a172bf99caa9d2c0f",
+          "at": "files/2f3d6a0b27a7122ca9051f39ace0b52dc012d86105e4148a172bf99caa9d2c0f.lua"
+        }
+      ],
+      "connector": {
+        "hosts": [
+          "graph.microsoft.com",
+          "*.sharepoint.com",
+          "*.1drv.com"
+        ],
+        "sign_in": "oauth",
+        "tools": [
+          {
+            "name": "search",
+            "about": "Find files and folders in OneDrive. Without a query, returns recently used files."
+          },
+          {
+            "name": "list",
+            "about": "List what's in a folder. The top of OneDrive if folder is left out."
+          },
+          {
+            "name": "read",
+            "about": "Read a text file in OneDrive (Markdown, plain text, CSV, JSON, code). Not pictures, PDFs or Office files."
+          },
+          {
+            "name": "create",
+            "about": "Create a new text file in OneDrive. Fails if a file of that name is already there.",
+            "write": true
+          },
+          {
+            "name": "create_folder",
+            "about": "Create a folder in OneDrive",
+            "write": true
+          },
+          {
+            "name": "replace",
+            "about": "Replace all the text of a text file in OneDrive. The version before stays in OneDrive's version history.",
+            "write": true
+          },
+          {
+            "name": "move",
+            "about": "Rename a file or folder, move it to another folder, or both",
+            "write": true
+          },
+          {
+            "name": "trash",
+            "about": "Move a file, or a folder with all that's in it, to the OneDrive recycle bin",
+            "write": true
+          },
+          {
+            "name": "share",
+            "about": "Give a person access to a file or folder. OneDrive sends them an email about it.",
+            "write": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "outlook",
+      "kind": "connector",
+      "api": 1,
+      "title": "Outlook",
+      "about": "Mail and calendar in Outlook: find and read mail, write drafts and send, see what's on and manage events",
+      "files": [
+        {
+          "path": "outlook.lua",
+          "sha256": "850554a7610c883364f729bf2b108b0eff8dc1320aa9d6d22a110f71aa7af4cc",
+          "at": "files/850554a7610c883364f729bf2b108b0eff8dc1320aa9d6d22a110f71aa7af4cc.lua"
+        }
+      ],
+      "connector": {
+        "hosts": [
+          "graph.microsoft.com"
+        ],
+        "sign_in": "oauth",
+        "tools": [
+          {
+            "name": "search_mail",
+            "about": "Find mail with Outlook's search words, such as: from:ann@example.com subject:invoice hasAttachments:yes. Without a query, returns the newest mail."
+          },
+          {
+            "name": "read_mail",
+            "about": "Read a mail: its text, and the names of what's attached"
+          },
+          {
+            "name": "draft",
+            "about": "Write a draft, which waits in the user's Outlook Drafts for them to read and send",
+            "write": true
+          },
+          {
+            "name": "send",
+            "about": "Send a mail at once. It can't be taken back: use draft if the user should read it first.",
+            "write": true
+          },
+          {
+            "name": "calendars",
+            "about": "The calendars in Outlook, with their ids"
+          },
+          {
+            "name": "events",
+            "about": "What's on the calendar, in order. Also says what time it is now, and Outlook's time zone."
+          },
+          {
+            "name": "event",
+            "about": "One calendar event, with all its text"
+          },
+          {
+            "name": "busy",
+            "about": "When people are busy, to find a time that suits all. Not what they do then."
+          },
+          {
+            "name": "create_event",
+            "about": "Create a calendar event. Guests get an email with the invitation.",
+            "write": true
+          },
+          {
+            "name": "change_event",
+            "about": "Change a calendar event: only what's given. Its guests get an email.",
+            "write": true
+          },
+          {
+            "name": "answer_event",
+            "about": "Answer a meeting invitation. The organizer is told.",
+            "write": true
+          },
+          {
+            "name": "delete_event",
+            "about": "Delete a calendar event. Its guests get an email that it's off.",
+            "write": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "sharepoint",
+      "kind": "connector",
+      "api": 1,
+      "title": "SharePoint",
+      "about": "Sites, document libraries and lists in SharePoint: find and read files and list items, create and update them",
+      "files": [
+        {
+          "path": "sharepoint.lua",
+          "sha256": "c64a0fdfb0cd63be460ffa29ba135ba9168c74bfbc969fa4f6d0bd60f9caccbe",
+          "at": "files/c64a0fdfb0cd63be460ffa29ba135ba9168c74bfbc969fa4f6d0bd60f9caccbe.lua"
+        }
+      ],
+      "connector": {
+        "hosts": [
+          "graph.microsoft.com",
+          "*.sharepoint.com"
+        ],
+        "sign_in": "oauth",
+        "tools": [
+          {
+            "name": "sites",
+            "about": "Find SharePoint sites the user can open"
+          },
+          {
+            "name": "search",
+            "about": "Search across SharePoint sites, files and list items"
+          },
+          {
+            "name": "libraries",
+            "about": "The document libraries of a SharePoint site, with their ids"
+          },
+          {
+            "name": "files",
+            "about": "List files in a document library folder, or search within that library"
+          },
+          {
+            "name": "read_file",
+            "about": "Read a text file in a SharePoint document library (Markdown, plain text, CSV, JSON, code). Not pictures, PDFs or Office files."
+          },
+          {
+            "name": "upload_file",
+            "about": "Create a new text file in a SharePoint document library. Fails if a file of that name is already there.",
+            "write": true
+          },
+          {
+            "name": "replace_file",
+            "about": "Replace all the text of a text file in a SharePoint document library. The version before stays in SharePoint's version history.",
+            "write": true
+          },
+          {
+            "name": "lists",
+            "about": "The lists of a SharePoint site, with their ids"
+          },
+          {
+            "name": "list_items",
+            "about": "Read items and their column values from a SharePoint list"
+          },
+          {
+            "name": "create_item",
+            "about": "Add a new item to a SharePoint list",
+            "write": true
+          },
+          {
+            "name": "update_item",
+            "about": "Update columns of an item in a SharePoint list",
+            "write": true
+          },
+          {
+            "name": "delete_item",
+            "about": "Delete an item from a SharePoint list",
+            "write": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "teams",
+      "kind": "connector",
+      "api": 1,
+      "title": "Microsoft Teams",
+      "about": "Teams, channels and chats in Microsoft Teams: read messages and replies, post and reply",
+      "files": [
+        {
+          "path": "teams.lua",
+          "sha256": "b68952f535b6d5e04c949fe3d2dfb228f3c16db3f4ae3eecf122269facd80ec5",
+          "at": "files/b68952f535b6d5e04c949fe3d2dfb228f3c16db3f4ae3eecf122269facd80ec5.lua"
+        }
+      ],
+      "connector": {
+        "hosts": [
+          "graph.microsoft.com"
+        ],
+        "sign_in": "oauth",
+        "tools": [
+          {
+            "name": "teams",
+            "about": "The teams the user belongs to, with their ids"
+          },
+          {
+            "name": "channels",
+            "about": "The channels of a team, with their ids"
+          },
+          {
+            "name": "channel_messages",
+            "about": "Recent posts in a channel, newest first. Use replies to read a post's thread."
+          },
+          {
+            "name": "replies",
+            "about": "Replies to a post in a channel"
+          },
+          {
+            "name": "chats",
+            "about": "One-on-one, group and meeting chats, with their ids and members"
+          },
+          {
+            "name": "chat_messages",
+            "about": "Recent messages in a chat, newest first"
+          },
+          {
+            "name": "search",
+            "about": "Search across Teams channel and chat messages"
+          },
+          {
+            "name": "post_channel",
+            "about": "Post a new message to a Teams channel. Everyone in the channel can see it.",
+            "write": true
+          },
+          {
+            "name": "reply_channel",
+            "about": "Reply to a post in a Teams channel. Everyone in the channel can see it.",
+            "write": true
+          },
+          {
+            "name": "send_chat",
+            "about": "Send a message in a Teams chat",
+            "write": true
+          }
+        ]
+      }
     }
   ]
 }
