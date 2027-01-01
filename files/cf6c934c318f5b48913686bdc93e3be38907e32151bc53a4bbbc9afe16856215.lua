@@ -1,0 +1,234 @@
+-- Telegram: send, reply, edit and delete messages, send photos, and look up bot and chat info.
+
+connector {
+  api = 3,
+  name = "telegram",
+  title = "Telegram",
+  about = "Bots and chats in Telegram: send, reply, edit and delete messages, send photos, look up bot and chat info",
+  hosts = { "api.telegram.org" },
+  sign_in = key { path = "/bot{key}" },
+  setup = [[
+1. Open [@BotFather](https://t.me/BotFather) in Telegram and send `/newbot`.
+2. Choose a display name and a username ending in `bot`. BotFather gives you an HTTP API token (looks like `123456:ABC-DEF…`).
+3. Paste the token below.
+4. For the bot to message you, open your new bot in Telegram and tap **Start**. To post to a group or channel, add the bot to it (as an admin for channels).
+
+This connector sends messages and looks up chat info—it does not read chat history or poll updates. Use a numeric chat id (such as `123456789` or `-1001234567890`) or a public `@channelusername`.
+
+You can revoke or regenerate the token any time with `/revoke` in [@BotFather](https://t.me/BotFather).
+]],
+}
+
+local api = "https://api.telegram.org"
+
+local function check_chat(v)
+  if v:find("^%-?%d+$") or v:find("^@[A-Za-z][A-Za-z0-9_][A-Za-z0-9_][A-Za-z0-9_]+$") then
+    return v
+  end
+  error("chat is a numeric chat id (such as 123456789 or -1001234567890) or @channelusername", 0)
+end
+
+local function tg_error(err)
+  local text = tostring(err)
+  local raw = text:match("({.+})%s*$")
+  if raw then
+    local ok, parsed = pcall(json.decode, raw)
+    if ok and type(parsed) == "table" and type(parsed.description) == "string" and parsed.description ~= "" then
+      error("Telegram: " .. parsed.description, 0)
+    end
+  end
+  error(text, 0)
+end
+
+local function tg_get(method, query)
+  local ok, r = pcall(http.get, api .. "/" .. method, query and { query = query } or nil)
+  if not ok then
+    tg_error(r)
+  end
+  if type(r) ~= "table" or not r.ok then
+    error("Telegram: " .. tostring(type(r) == "table" and r.description or "request failed"), 0)
+  end
+  return r.result
+end
+
+local function tg_post(method, body)
+  local ok, r = pcall(http.post, api .. "/" .. method, { json = body })
+  if not ok then
+    tg_error(r)
+  end
+  if type(r) ~= "table" or not r.ok then
+    error("Telegram: " .. tostring(type(r) == "table" and r.description or "request failed"), 0)
+  end
+  return r.result
+end
+
+local function chat_label(c)
+  if c.title and c.title ~= "" then
+    return c.title
+  end
+  local parts = {}
+  if c.first_name and c.first_name ~= "" then
+    parts[#parts + 1] = c.first_name
+  end
+  if c.last_name and c.last_name ~= "" then
+    parts[#parts + 1] = c.last_name
+  end
+  if #parts > 0 then
+    return table.concat(parts, " ")
+  end
+  if c.username and c.username ~= "" then
+    return "@" .. c.username
+  end
+  return tostring(c.id or "")
+end
+
+-- known_chat checks the chat's name before sending, editing or deleting: the
+-- user can't tell from a numeric chat id who gets the message.
+local function known_chat(a)
+  local c = tg_get("getChat", { chat_id = check_chat(a.chat) })
+  local is = chat_label(c)
+  if is ~= a.chat_name then
+    error("that chat is named " .. json.encode(is) .. ", not " .. json.encode(a.chat_name) .. ": give it as it is", 0)
+  end
+  return c
+end
+
+local chat_in = { name = "chat", about = "Numeric chat id (such as 123456789 or -1001234567890) or @channelusername" }
+local chat_name_in = { name = "chat_name", about = "The chat's name from chat, exactly: the user sees it when they're asked" }
+
+tool {
+  name = "me",
+  access = "read",
+  about = "The bot's own id, name and username",
+  run = function()
+    local u = tg_get("getMe")
+    return {
+      id = u.id,
+      name = chat_label(u),
+      username = u.username and ("@" .. u.username) or nil,
+    }
+  end,
+}
+
+tool {
+  name = "chat",
+  access = "read",
+  about = "Look up a Telegram chat, group or channel by its numeric id or @username",
+  input = { chat_in },
+  run = function(a)
+    local c = tg_get("getChat", { chat_id = check_chat(a.chat) })
+    return {
+      id = c.id,
+      kind = c.type,
+      name = chat_label(c),
+      username = c.username and ("@" .. c.username) or nil,
+      about = (c.description and c.description ~= "" and c.description)
+          or (c.bio and c.bio ~= "" and c.bio) or nil,
+    }
+  end,
+}
+
+tool {
+  name = "send",
+  access = "write",
+  about = "Send a message to a Telegram chat, group or channel",
+  input = {
+    chat_in, chat_name_in,
+    { name = "text", about = "Plain text, up to 4096 characters" },
+    { name = "reply_to", type = "integer", about = "Message id to reply to", optional = true },
+    { name = "silent", type = "boolean", about = "Send without notification sound", optional = true },
+  },
+  run = function(a)
+    if not a.text:find("%S") then
+      error("text is empty", 0)
+    end
+    if utf8.len(a.text) and utf8.len(a.text) > 4096 then
+      error("Telegram messages are at most 4096 characters", 0)
+    end
+    known_chat(a)
+    local body = {
+      chat_id = a.chat,
+      text = a.text,
+      disable_notification = a.silent or nil,
+    }
+    if a.reply_to then
+      body.reply_parameters = { message_id = a.reply_to }
+    end
+    local m = tg_post("sendMessage", body)
+    return { message = m.message_id, chat = m.chat and m.chat.id }
+  end,
+}
+
+tool {
+  name = "send_photo",
+  access = "write",
+  about = "Send a photo by its https:// URL to a Telegram chat, group or channel",
+  input = {
+    chat_in, chat_name_in,
+    { name = "photo", about = "An https:// image URL that Telegram can fetch" },
+    { name = "caption", about = "Optional caption, up to 1024 characters", optional = true },
+    { name = "reply_to", type = "integer", about = "Message id to reply to", optional = true },
+    { name = "silent", type = "boolean", about = "Send without notification sound", optional = true },
+  },
+  run = function(a)
+    if not a.photo:find("^https://%S+$") then
+      error("photo must be an https:// URL", 0)
+    end
+    if a.caption and utf8.len(a.caption) and utf8.len(a.caption) > 1024 then
+      error("Telegram photo captions are at most 1024 characters", 0)
+    end
+    known_chat(a)
+    local body = {
+      chat_id = a.chat,
+      photo = a.photo,
+      caption = a.caption,
+      disable_notification = a.silent or nil,
+    }
+    if a.reply_to then
+      body.reply_parameters = { message_id = a.reply_to }
+    end
+    local m = tg_post("sendPhoto", body)
+    return { message = m.message_id, chat = m.chat and m.chat.id }
+  end,
+}
+
+tool {
+  name = "edit",
+  access = "write",
+  about = "Edit the text of a message the bot sent earlier",
+  input = {
+    chat_in, chat_name_in,
+    { name = "message", type = "integer", about = "The message id to edit" },
+    { name = "text", about = "New plain text, up to 4096 characters" },
+  },
+  run = function(a)
+    if not a.text:find("%S") then
+      error("text is empty", 0)
+    end
+    if utf8.len(a.text) and utf8.len(a.text) > 4096 then
+      error("Telegram messages are at most 4096 characters", 0)
+    end
+    known_chat(a)
+    local m = tg_post("editMessageText", {
+      chat_id = a.chat,
+      message_id = a.message,
+      text = a.text,
+    })
+    return { message = type(m) == "table" and m.message_id or a.message, chat = a.chat }
+  end,
+}
+
+tool {
+  name = "delete",
+  access = "write",
+  about = "Delete a message in a Telegram chat, group or channel",
+  input = {
+    chat_in, chat_name_in,
+    { name = "message", type = "integer", about = "The message id to delete" },
+  },
+  run = function(a)
+    known_chat(a)
+    tg_post("deleteMessage", { chat_id = a.chat, message_id = a.message })
+    return "Deleted message " .. a.message
+  end,
+}

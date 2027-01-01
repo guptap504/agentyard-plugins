@@ -1246,6 +1246,56 @@
       }
     },
     {
+      "name": "telegram",
+      "kind": "connector",
+      "api": 3,
+      "title": "Telegram",
+      "about": "Bots and chats in Telegram: send, reply, edit and delete messages, send photos, look up bot and chat info",
+      "files": [
+        {
+          "path": "telegram.lua",
+          "sha256": "cf6c934c318f5b48913686bdc93e3be38907e32151bc53a4bbbc9afe16856215",
+          "at": "files/cf6c934c318f5b48913686bdc93e3be38907e32151bc53a4bbbc9afe16856215.lua"
+        }
+      ],
+      "connector": {
+        "hosts": [
+          "api.telegram.org"
+        ],
+        "sign_in": "key",
+        "tools": [
+          {
+            "name": "me",
+            "about": "The bot's own id, name and username"
+          },
+          {
+            "name": "chat",
+            "about": "Look up a Telegram chat, group or channel by its numeric id or @username"
+          },
+          {
+            "name": "send",
+            "about": "Send a message to a Telegram chat, group or channel",
+            "write": true
+          },
+          {
+            "name": "send_photo",
+            "about": "Send a photo by its https:// URL to a Telegram chat, group or channel",
+            "write": true
+          },
+          {
+            "name": "edit",
+            "about": "Edit the text of a message the bot sent earlier",
+            "write": true
+          },
+          {
+            "name": "delete",
+            "about": "Delete a message in a Telegram chat, group or channel",
+            "write": true
+          }
+        ]
+      }
+    },
+    {
       "name": "todoist",
       "kind": "connector",
       "api": 2,
