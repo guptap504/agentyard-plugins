@@ -15,17 +15,40 @@ connector {
 
 This connector sends messages and looks up chat info—it does not read chat history or poll updates. Use a numeric chat id (such as `123456789` or `-1001234567890`) or a public `@channelusername`.
 
+To restrict which Telegram profiles, groups or channels agents may access, open **Edit** and add their ids or `@usernames` to `allowed_chats` at the top of the script (when empty, any chat is allowed).
+
 You can revoke or regenerate the token any time with `/revoke` in [@BotFather](https://t.me/BotFather).
 ]],
 }
 
+-- Optional whitelist of allowed Telegram profile / chat ids or @usernames,
+-- such as { "123456789", "-1001234567890", "@mychannel" }.
+-- When empty, any chat is allowed.
+local allowed_chats = {}
+
 local api = "https://api.telegram.org"
 
-local function check_chat(v)
-  if v:find("^%-?%d+$") or v:find("^@[A-Za-z][A-Za-z0-9_][A-Za-z0-9_][A-Za-z0-9_]+$") then
-    return v
+local function is_allowed_chat(v)
+  if #allowed_chats == 0 then
+    return true
   end
-  error("chat is a numeric chat id (such as 123456789 or -1001234567890) or @channelusername", 0)
+  local want = v:lower()
+  for _, entry in ipairs(allowed_chats) do
+    if tostring(entry):match("^%s*(.-)%s*$"):lower() == want then
+      return true
+    end
+  end
+  return false
+end
+
+local function check_chat(v)
+  if not (v:find("^%-?%d+$") or v:find("^@[A-Za-z][A-Za-z0-9_][A-Za-z0-9_][A-Za-z0-9_]+$")) then
+    error("chat is a numeric chat id (such as 123456789 or -1001234567890) or @channelusername", 0)
+  end
+  if not is_allowed_chat(v) then
+    error("chat " .. json.encode(v) .. " is not in allowed_chats", 0)
+  end
+  return v
 end
 
 local function tg_error(err)

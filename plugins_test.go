@@ -1025,4 +1025,24 @@ func TestTelegram(t *testing.T) {
 	if out != "Deleted message 42" {
 		t.Fatalf("delete = %q", out)
 	}
+
+	// Verify optional allowed_chats whitelist blocks non-whitelisted ids before any HTTP call.
+	raw, err := os.ReadFile(filepath.Join("telegram", "telegram.lua"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	restrictedSrc := strings.Replace(string(raw), "local allowed_chats = {}", `local allowed_chats = { -1001234, "@MyChannel" }`, 1)
+	rc, err := Load(t.Context(), restrictedSrc)
+	if err != nil {
+		t.Fatal(err)
+	}
+	before = calls
+	if msg := callErr(t, rc, client, tok, "send", map[string]any{"chat": "999999", "chat_name": "Other", "text": "Nope"}); !strings.Contains(msg, "not in allowed_chats") {
+		t.Fatalf("whitelist err = %q", msg)
+	}
+	if calls != before {
+		t.Fatalf("non-whitelisted chat made %d HTTP calls, want 0", calls-before)
+	}
+	callJSON(t, rc, client, tok, "chat", map[string]any{"chat": "-1001234"})
+	callJSON(t, rc, client, tok, "chat", map[string]any{"chat": "@mychannel"})
 }
