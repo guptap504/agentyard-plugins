@@ -1,4 +1,4 @@
-// Synced from guptap504/agentyard@9d726525 (api = 3, internal/connectors/index.go).
+// Synced from guptap504/agentyard (chat-channels, api = 4, internal/connectors/index.go).
 package main
 
 // The index is the list of plugins that agentyard reads: what each is, and
@@ -33,7 +33,8 @@ const (
 	// do something new, and a script that does it says so: api = 2.
 	// 2: mcp, and register in oauth { … }.
 	// 3: path in key { … }.
-	API = 3
+	// 4: chat.
+	API = 4
 
 	indexFormat = 1
 	indexFile   = "index.json"

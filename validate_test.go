@@ -115,7 +115,7 @@ func TestPublish(t *testing.T) {
 			}
 			wantAPI := 1
 			if p.Name == "telegram" {
-				wantAPI = 3
+				wantAPI = 4
 			}
 			if p.API != wantAPI || p.Connector.MCP != "" {
 				t.Errorf("lua plugin %s api=%d mcp=%q, want api=%d mcp=\"\"", p.Name, p.API, p.Connector.MCP, wantAPI)
@@ -244,6 +244,39 @@ tool { name = "go", access = "read", about = "Does it", run = function() return 
 	}
 	if _, err := Load(t.Context(), `connector { api = 3, name = "x", mcp = "https://x.example/mcp", sign_in = key { path = "/{key}" } }`); err == nil || !strings.Contains(err.Error(), "in a header") {
 		t.Errorf("mcp with path: %v", err)
+	}
+}
+
+// TestChatDeclared verifies api = 4 validation rules for chat = "telegram".
+func TestChatDeclared(t *testing.T) {
+	good := `connector { api = 4, name = "bot", about = "Bot", hosts = { "api.telegram.org" }, sign_in = key { path = "/bot{key}" }, chat = "telegram", setup = "Make a bot." }
+tool { name = "go", access = "read", about = "Does it", run = function() return "x" end }`
+	c, err := Load(t.Context(), good)
+	if err != nil || c.API != 4 || c.Chat != ChatTelegram {
+		t.Fatalf("%+v %v", c, err)
+	}
+	for name, srcAndWant := range map[string][2]string{
+		"api3":     {strings.Replace(good, "api = 4", "api = 3", 1), "chat needs api = 4"},
+		"service":  {strings.Replace(good, `chat = "telegram"`, `chat = "slack"`, 1), `only over "telegram"`},
+		"no_key":   {strings.Replace(good, `sign_in = key { path = "/bot{key}" }, `, "", 1), "key { … }"},
+		"oauth":    {strings.Replace(good, `key { path = "/bot{key}" }`, `oauth { authorize = "https://a.example/auth", token = "https://a.example/tok" }`, 1), "key { … }"},
+		"bad_host": {strings.Replace(good, `"api.telegram.org"`, `"api.example.com"`, 1), "api.telegram.org"},
+	} {
+		if _, err := Load(t.Context(), srcAndWant[0]); err == nil || !strings.Contains(err.Error(), srcAndWant[1]) {
+			t.Errorf("%s: got %v, want %q", name, err, srcAndWant[1])
+		}
+	}
+
+	b, err := os.ReadFile("telegram/telegram.lua")
+	if err != nil {
+		t.Fatal(err)
+	}
+	tg, err := Load(t.Context(), string(b))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if tg.API != 4 || tg.Chat != ChatTelegram || tg.Sign.Kind != SignKey || tg.Sign.Path != "/bot{key}" || len(tg.Hosts) != 1 || tg.Hosts[0] != "api.telegram.org" {
+		t.Fatalf("unexpected telegram connector: %+v", tg)
 	}
 }
 

@@ -1,21 +1,24 @@
 -- Telegram: send, reply, edit and delete messages, send photos, and look up bot and chat info.
 
 connector {
-  api = 3,
+  api = 4,
   name = "telegram",
   title = "Telegram",
   about = "Bots and chats in Telegram: send, reply, edit and delete messages, send photos, look up bot and chat info",
   hosts = { "api.telegram.org" },
   sign_in = key { path = "/bot{key}" },
+  chat = "telegram",
   setup = [[
 1. Open [@BotFather](https://t.me/BotFather) in Telegram and send `/newbot`.
 2. Choose a display name and a username ending in `bot`. BotFather gives you an HTTP API token (looks like `123456:ABC-DEF…`).
 3. Paste the token below.
 4. For the bot to message you, open your new bot in Telegram and tap **Start**. To post to a group or channel, add the bot to it (as an admin for channels).
 
-This connector sends messages and looks up chat info—it does not read chat history or poll updates. Use a numeric chat id (such as `123456789` or `-1001234567890`) or a public `@channelusername`.
+This connector's tools only send messages and look up chat info—they do not read chat history or poll updates. Use a numeric chat id (such as `123456789` or `-1001234567890`) or a public `@channelusername`.
 
-To restrict which Telegram profiles, groups or channels agents may access, open **Edit** and add their ids or `@usernames` to `allowed_chats` at the top of the script (when empty, any chat is allowed).
+The same bot can also be used to write to your agents from Telegram: once the key is saved, set it up in agentyard under **Chat with your agents**. For a thread per agent, allow topics in private chats for the bot in [@BotFather](https://t.me/BotFather)'s settings. Each computer needs a bot of its own.
+
+To restrict which Telegram profiles, groups or channels tools may access, open **Edit** and add their ids or `@usernames` to `allowed_chats` at the top of the script (when empty, any chat is allowed).
 
 You can revoke or regenerate the token any time with `/revoke` in [@BotFather](https://t.me/BotFather).
 ]],

@@ -8,7 +8,7 @@
 // with a connector is the user's choice (Set.SetAccess), and starts at
 // nothing.
 //
-// Synced from guptap504/agentyard@9d726525 (api = 3, internal/connectors/script.go).
+// Synced from guptap504/agentyard (chat-channels, api = 4, internal/connectors/script.go).
 //
 // CONNECTORS.md is how to write one.
 package main
@@ -46,6 +46,10 @@ type Connector struct {
 	// Setup is Markdown for the user: what they do before it can be used,
 	// such as where a key is made. Agents don't get it.
 	Setup string `json:"setup,omitempty"`
+	// Chat is the service the user can write to their agents from, with the
+	// bot this signs in as: ChatTelegram. agentyard does that itself
+	// (internal/chat); the script has no part in it.
+	Chat string `json:"chat,omitempty"`
 
 	source string
 }
@@ -216,6 +220,9 @@ func (c *Connector) check() error {
 				return fmt.Errorf("sign_in: %q is no https:// address", at)
 			}
 		}
+	}
+	if err := c.checkChat(); err != nil {
+		return err
 	}
 	if len(c.Tools) == 0 && c.MCP == "" {
 		return errors.New("a connector has at least one tool { … }")
