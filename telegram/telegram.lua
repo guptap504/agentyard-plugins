@@ -16,7 +16,7 @@ connector {
 
 This connector's tools only send messages and look up chat info—they do not read chat history or poll updates. Use a numeric chat id (such as `123456789` or `-1001234567890`) or a public `@channelusername`.
 
-The same bot can also be used to write to your agents from Telegram: once the key is saved, set it up in agentyard under **Chat with your agents**. For a thread per agent, allow topics in private chats for the bot in [@BotFather](https://t.me/BotFather)'s settings. Each computer needs a bot of its own.
+The same bot can also be used to write to your agents from Telegram: once the key is saved, set it up in agentyard under **Chat with your agents**. For a topic per agent, press **Open** in [@BotFather](https://t.me/BotFather), choose the bot, then **Bot Settings**, and under **Threads Settings** turn on **Threaded Mode** and **Disallow users to create new threads**. Each computer needs a bot of its own.
 
 To restrict which Telegram profiles, groups or channels tools may access, open **Edit** and add their ids or `@usernames` to `allowed_chats` at the top of the script (when empty, any chat is allowed).
 
