@@ -85,6 +85,7 @@ type discordStandIn struct {
 	gone        map[string]bool
 
 	roles         []map[string]any
+	onPostRole    func(role map[string]any)
 	channels      []map[string]any
 	activeThreads []map[string]any
 	messages      map[string][]map[string]any // channel -> messages
@@ -235,6 +236,12 @@ func (d *discordStandIn) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			"mentionable": rec.Body["mentionable"],
 		}
 		d.roles = append(d.roles, role)
+		hook := d.onPostRole
+		if hook != nil {
+			d.mu.Unlock()
+			hook(role)
+			d.mu.Lock()
+		}
 		d.writeJSON(w, 200, role)
 	case at(0) == "guilds" && at(2) == "roles" && r.Method == "DELETE":
 		rid := at(3)
@@ -1295,5 +1302,78 @@ func TestChatDiscordGapAndPast(t *testing.T) {
 		t.Fatalf("past unpaired: %v", err)
 	} else if l, ok := res.([]any); !ok || len(l) != 0 {
 		t.Fatalf("past unpaired = %#v, want empty []any", res)
+	}
+}
+
+func TestChatDiscordRoleRaceWhileOffering(t *testing.T) {
+	d := newDiscordStandIn(t)
+	rolePosted := make(chan string, 1)
+	releasePost := make(chan struct{})
+	d.onPostRole = func(role map[string]any) {
+		rolePosted <- fmt.Sprint(role["id"])
+		<-releasePost
+	}
+
+	b := newTestDiscordBot(t, d, testDCKey)
+	if _, err := b.Call(t.Context(), "open"); err != nil {
+		t.Fatalf("open: %v", err)
+	}
+	b.At(ChatAt{Chat: testDCServer + "/" + testDCMain, User: testDCUser})
+
+	heard := make(chan map[string]any, 4)
+	stop, err := b.Connect(t.Context(), func(v any) {
+		if m, ok := v.(map[string]any); ok {
+			heard <- m
+		}
+	}, func(error) {})
+	if err != nil {
+		t.Fatalf("Connect: %v", err)
+	}
+	defer stop()
+	ws := <-d.wsReadyCh
+
+	offerErr := make(chan error, 1)
+	go func() {
+		_, err := b.Call(t.Context(), "offer", map[string]any{
+			"agents":   []any{map[string]any{"name": "web"}},
+			"commands": []any{},
+			"gone":     []any{},
+		})
+		offerErr <- err
+	}()
+
+	var roleID string
+	select {
+	case roleID = <-rolePosted:
+	case <-time.After(2 * time.Second):
+		close(releasePost)
+		t.Fatal("timed out waiting for POST /guilds/.../roles")
+	}
+
+	// Send a message tagging the just-created role while the POST response is
+	// still in flight (so offer hasn't refreshed roles at the end yet).
+	d.sendWS(ws, map[string]any{
+		"op": 0, "s": 2, "t": "MESSAGE_CREATE",
+		"d": map[string]any{
+			"id": "5001", "channel_id": testDCMain, "guild_id": testDCServer, "type": 0,
+			"content": "<@&" + roleID + "> hello",
+			"author":  map[string]any{"id": testDCUser, "username": "robin"},
+		},
+	})
+
+	var got map[string]any
+	select {
+	case got = <-heard:
+	case <-time.After(2 * time.Second):
+		close(releasePost)
+		t.Fatal("timed out waiting for MESSAGE_CREATE")
+	}
+
+	close(releasePost)
+	if err := <-offerErr; err != nil {
+		t.Fatalf("offer: %v", err)
+	}
+	if got["text"] != "@web hello" {
+		t.Fatalf("text = %q, want %q (role created during offer was not resolved)", got["text"], "@web hello")
 	}
 }

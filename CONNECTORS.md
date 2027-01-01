@@ -54,6 +54,7 @@ Needs **agentyard v0.12.1 or newer**: every agent in agentyard has two built-in 
   - Each entry in `answers` is `{ method, address, status, headers, body }` (all optional). A request gets the first fitting answer that hasn't been used yet, or the last fitting one once all have been used.
   - Returns `output`, `problem` (with the line), `printed`, `requests` (`method`, `address`, `headers`, `body`, `with_sign_in`, `answered`), and `unused_answers`.
   - If no answer fits a request, the run stops there and shows the request—so an agent can start with no answers and add them one by one.
+  - It runs the functions of a [`chat`](#chat---) the same way, one at a time: `chat` is the function's name, `args` what it gets after `at`, and `kept` what `keep.get` finds. What the function gave comes back, its `fail`, what it kept, and for `receive` and `beat` what went to the socket and what was heard.
 
 Neither tool calls the real service or uses a sign-in. Before opening a pull request, try the plugin once against the real service: in agentyard, open **Connectors › Add a script…**, sign in, then **Edit › Try it**. There, a tool that changes something changes it for real; made-up answers don't prove that the service behaves that way.
 
@@ -123,7 +124,7 @@ It comes first, once.
 | `setup` | What the user does before it works, in Markdown, such as where a key is made. They see it when they open the connector. `[[ … ]]` holds a text of several lines. Pictures aren't loaded. |
 | `sign_in` | One of the below. Left out: the service needs none. |
 | `mcp` | The address of an MCP server, whose tools it then has ([above](#an-mcp-server-instead)). Needs `api = 2` and agentyard v0.12.2 or newer. |
-| `api` | What it needs of agentyard. `2` for `mcp` and `register` (agentyard v0.12.2 or newer), `3` for `path` in `key` (agentyard v0.12.5 or newer), `5` for a [chat](#chat--) and what it brings; all else on this page is `1`, which is what it is if left out. What comes later says its number, and an older agentyard then says that it's too old for the script. |
+| `api` | What it needs of agentyard. `2` for `mcp` and `register` (agentyard v0.12.2 or newer), `3` for `path` in `key` (agentyard v0.12.5 or newer), `5` for a [chat](#chat---) and what it brings; all else on this page is `1`, which is what it is if left out. What comes later says its number, and an older agentyard then says that it's too old for the script. |
 
 | Sign-in | |
 |---|---|

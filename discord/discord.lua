@@ -415,6 +415,7 @@ chat {
     end
     for _, n in ipairs(names) do
       if asked < 40 and #roles + asked < 200 and not (have[n] and have[n].mentionable) then
+        keep.set("roles_at", 0) -- so that one who's tagged at once is looked up
         ask("post", "/guilds/" .. server .. "/roles", { name = n, permissions = "0", mentionable = true })
         have[n] = { name = n, mentionable = true }
         asked = asked + 1
