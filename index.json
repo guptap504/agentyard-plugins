@@ -1254,8 +1254,8 @@
       "files": [
         {
           "path": "telegram.lua",
-          "sha256": "cf6c934c318f5b48913686bdc93e3be38907e32151bc53a4bbbc9afe16856215",
-          "at": "files/cf6c934c318f5b48913686bdc93e3be38907e32151bc53a4bbbc9afe16856215.lua"
+          "sha256": "fae9b6603c5cf133a82bd5e63948a43b72642b16becdcf564f0a5ddbd0234179",
+          "at": "files/fae9b6603c5cf133a82bd5e63948a43b72642b16becdcf564f0a5ddbd0234179.lua"
         }
       ],
       "connector": {
