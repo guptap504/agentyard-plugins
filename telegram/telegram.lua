@@ -1,13 +1,12 @@
 -- Telegram: send, reply, edit and delete messages, send photos, and look up bot and chat info.
 
 connector {
-  api = 4,
+  api = 5,
   name = "telegram",
   title = "Telegram",
   about = "Bots and chats in Telegram: send, reply, edit and delete messages, send photos, look up bot and chat info",
   hosts = { "api.telegram.org" },
   sign_in = key { path = "/bot{key}" },
-  chat = "telegram",
   setup = [[
 1. Open [@BotFather](https://t.me/BotFather) in Telegram and send `/newbot`.
 2. Choose a display name and a username ending in `bot`. BotFather gives you an HTTP API token (looks like `123456:ABC-DEF…`).
@@ -30,6 +29,220 @@ You can revoke or regenerate the token any time with `/revoke` in [@BotFather](h
 local allowed_chats = {}
 
 local api = "https://api.telegram.org"
+
+-- Chat with agents (api = 5). Does not use allowed_chats: agentyard enforces who may chat.
+local threads_help = "open @BotFather in Telegram, choose the bot, then Bot Settings, and turn on "
+
+local function num(v)
+  return math.tointeger(tonumber(v))
+end
+
+local function id(n)
+  return n and string.format("%d", n) or nil
+end
+
+local function clip(s, n)
+  s = s or ""
+  if #s <= n then
+    return s
+  end
+  if utf8.len(s) then
+    local at = utf8.offset(s, n + 1)
+    return at and s:sub(1, at - 1) or s
+  end
+  return s:sub(1, n)
+end
+
+local function called(u)
+  local n = ((u.first_name or "") .. " " .. (u.last_name or "")):match("^%s*(.-)%s*$")
+  if type(u.username) == "string" and u.username ~= "" then
+    n = (n .. " (@" .. u.username .. ")"):match("^%s*(.-)$")
+  end
+  return n
+end
+
+local function ask(method, body)
+  local r, meta = http.post(api .. "/" .. method, { json = body or {}, any = true })
+  if type(r) ~= "table" then
+    fail { text = "Telegram answered in other words than its own" }
+  end
+  if r.ok then
+    return r.result
+  end
+  local code = r.error_code or (type(meta) == "table" and meta.status) or 0
+  local said = tostring(r.description or "no")
+  local low = said:lower()
+  if code == 403 then
+    fail { kind = "left", text = "you stopped it in Telegram. Open it there and press Start again" }
+  elseif code == 401 or code == 404 then
+    fail { kind = "key", text = "Telegram doesn't know the bot's key any more. Sign out, and paste the one BotFather gives you now." }
+  elseif code == 429 then
+    local wait = type(r.parameters) == "table" and r.parameters.retry_after or nil
+    if wait == nil then
+      wait = 1
+    end
+    fail { kind = "later", text = "Telegram says: " .. said, wait = wait }
+  elseif code == 409 and low:find("webhook", 1, true) then
+    fail { text = "Another program gets this bot's messages (by a webhook). Make a bot of its own for agentyard." }
+  elseif code == 409 then
+    fail { kind = "taken", text = "Another program or computer listens to this bot too. Each needs a bot of its own." }
+  elseif code == 400 and (low:find("thread not found", 1, true) or low:find("topic_", 1, true) or low:find("topic not found", 1, true)) then
+    fail { kind = "thread", text = "that topic is gone" }
+  elseif code == 400 and low:find("not modified", 1, true) then
+    return nil
+  elseif code == 400 and body and body.parse_mode and low:find("parse", 1, true) then
+    return nil, "style"
+  elseif code == 400 then
+    fail { kind = "unfit", text = "Telegram says: " .. said }
+  end
+  fail { text = "Telegram says: " .. said }
+end
+
+local function body(at, m, styled, is_edit)
+  local b = {
+    chat_id = num(at.chat),
+    text = styled and (m.text or m.plain) or (m.plain or m.text),
+    parse_mode = styled and "HTML" or nil,
+    link_preview_options = { is_disabled = true }, -- a preview has Telegram open what an agent wrote
+  }
+  if not is_edit and m.answer and m.answer ~= "" then
+    b.reply_markup = { force_reply = true, input_field_placeholder = clip("To " .. m.answer, 60) }
+  else
+    local rows = {}
+    for i, r in ipairs(m.buttons or {}) do
+      rows[i] = {}
+      for j, x in ipairs(r or {}) do
+        rows[i][j] = { text = x.text, callback_data = x.press }
+      end
+    end
+    b.reply_markup = { inline_keyboard = json.list(rows) }
+  end
+  return b
+end
+
+-- write sends it as it should look, or if Telegram can't read that, as it is.
+local function write(method, at, m, more, is_edit)
+  for _, styled in ipairs { true, false } do
+    local b = body(at, m, styled, is_edit)
+    for k, v in pairs(more or {}) do
+      b[k] = v
+    end
+    local r, why = ask(method, b)
+    if why ~= "style" then
+      return r
+    end
+  end
+  fail { kind = "unfit", text = "Telegram can't read that message" }
+end
+
+chat {
+  open = function()
+    local u = ask("getMe")
+    if type(u) ~= "table" then
+      fail { text = "Telegram answered in other words than its own" }
+    end
+    local note
+    if not u.has_topics_enabled then
+      note = "Topics are off for this bot, so all is in one chat. To turn them on, " .. threads_help .. "Threaded Mode and Disallow users to create new threads."
+    elseif u.allows_users_to_create_topics then
+      note = "Each message you write outside an agent's topic begins a new one. To keep those in one place, " .. threads_help .. "Disallow users to create new threads."
+    end
+    local has_user = type(u.username) == "string" and u.username ~= ""
+    return {
+      id = id(u.id),
+      name = has_user and ("@" .. u.username) or called(u),
+      link = has_user and ("https://t.me/" .. u.username .. "?start={code}") or nil,
+      topics = u.has_topics_enabled == true,
+      note = note,
+      toasts = true,
+      text = 3600,
+      style = { html = true, bold = { "<b>", "</b>" }, code = { "<code>", "</code>" }, pre = { "<pre>", "</pre>" } },
+    }
+  end,
+
+  poll = function(at, from, wait)
+    local next_one = num(from) or 0
+    local got = ask("getUpdates", { offset = next_one, timeout = wait, allowed_updates = { "message", "callback_query" } })
+    local out = {}
+    if type(got) == "table" then
+      for _, u in ipairs(got) do
+        if type(u.update_id) == "number" then
+          next_one = math.max(next_one, u.update_id + 1)
+        end
+        local m, who, s = u.message, nil, {}
+        if u.callback_query and u.callback_query.message then
+          m, who = u.callback_query.message, u.callback_query.from
+          s.press, s.text = u.callback_query.id, u.callback_query.data or ""
+        elseif m and m.from and not (m.forum_topic_created or m.forum_topic_edited or m.forum_topic_closed or m.forum_topic_reopened or m.general_forum_topic_hidden or m.general_forum_topic_unhidden or m.pinned_message) then
+          who = m.from
+          s.text, s.other = m.text or m.caption or "", (m.text or "") == ""
+          -- The first message of a topic is what every other there replies to.
+          local r = m.reply_to_message
+          if r and not r.forum_topic_created then
+            s.to = id(r.message_id)
+          end
+        end
+        if who and not who.is_bot then
+          s.who, s.name, s.message, s.thread = id(who.id), called(who), id(m.message_id), id(m.message_thread_id)
+          if m.chat and m.chat.type == "private" and m.chat.id == who.id then
+            s.chat = id(m.chat.id)
+          end
+          out[#out + 1] = s
+        end
+      end
+    end
+    return { messages = json.list(out), next = next_one > 0 and id(next_one) or nil }
+  end,
+
+  send = function(at, m)
+    local more = { disable_notification = m.quiet }
+    local thread = num(m.thread)
+    if thread then
+      more.message_thread_id = thread
+    end
+    local to = num(m.to)
+    if to then
+      more.reply_parameters = { message_id = to, allow_sending_without_reply = true }
+    end
+    local sent = write("sendMessage", at, m, more, false)
+    return id(sent and sent.message_id)
+  end,
+
+  edit = function(at, message, m)
+    write("editMessageText", at, m, { message_id = num(message) }, true)
+  end,
+
+  topic = function(at, name)
+    local t = ask("createForumTopic", { chat_id = num(at.chat), name = clip(name, 128) })
+    return id(t and t.message_thread_id)
+  end,
+
+  busy = function(at, thread)
+    ask("sendChatAction", { chat_id = num(at.chat), action = "typing", message_thread_id = num(thread) })
+  end,
+
+  pressed = function(at, press, text)
+    ask("answerCallbackQuery", { callback_query_id = press, text = clip(text, 190) })
+  end,
+
+  -- Agents are commands too, so their names come up as the user types /.
+  offer = function(at, o)
+    local agents = type(o) == "table" and o.agents or {}
+    local commands = type(o) == "table" and o.commands or {}
+    local all = {}
+    for _, a in ipairs(agents) do
+      if #all + #commands < 100 then
+        all[#all + 1] = { command = a.command, description = "Write to " .. clip(a.name, 200) }
+      end
+    end
+    for _, c in ipairs(commands) do
+      if #all < 100 then
+        all[#all + 1] = { command = c.name, description = clip(c.about, 256) }
+      end
+    end
+    ask("setMyCommands", { commands = json.list(all), scope = { type = "chat", chat_id = num(at.chat) } })
+  end,
+}
 
 local function is_allowed_chat(v)
   if #allowed_chats == 0 then

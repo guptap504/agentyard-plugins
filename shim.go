@@ -1,5 +1,5 @@
 // Support types and helpers bridging agentyard's runtime files (synced from
-// guptap504/agentyard@9d726525, api = 3) for standalone validation, publishing,
+// guptap504/agentyard@4bf494e8, api = 5) for standalone validation, publishing,
 // and testing in this repository.
 package main
 
@@ -11,10 +11,23 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"os"
+	"runtime/debug"
 	"strings"
 )
 
 var errNewer = errors.New("it needs a newer agentyard")
+
+func goSafe(fn func()) {
+	go func() {
+		defer func() {
+			if p := recover(); p != nil {
+				fmt.Fprintf(os.Stderr, "panic: %v\n%s", p, debug.Stack())
+			}
+		}()
+		fn()
+	}()
+}
 
 func hash(source string) string {
 	sum := sha256.Sum256([]byte(source))

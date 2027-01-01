@@ -13,7 +13,7 @@ Plugins for [agentyard](https://github.com/guptap504/agentyard), one folder each
 | [cloudflare](cloudflare/cloudflare.lua) | Workers, DNS, R2, KV and account resources on Cloudflare *(MCP)* |
 | [context7](context7/context7.lua) | Up-to-date documentation and code examples for libraries *(MCP, no sign-in)* |
 | [deepwiki](deepwiki/deepwiki.lua) | Search and read documentation for public GitHub repos *(MCP, no sign-in)* |
-| [discord](discord/discord.lua) | Servers, channels and messages in Discord: read, post, reply, react and delete *(stand-in tested only)* |
+| [discord](discord/discord.lua) | Servers, channels and messages in Discord: read, post, reply, react and delete, and chat with agents *(api = 5, stand-in tested only)* |
 | [figma](figma/figma.lua) | Designs, components, variables and styles in Figma *(MCP)* |
 | [github](github/github.lua) | Repositories, issues, pull requests, code and workflows on GitHub *(MCP)* |
 | [gitlab](gitlab/gitlab.lua) | Projects, issues, merge requests and pipelines on GitLab *(MCP)* |
@@ -36,17 +36,17 @@ Plugins for [agentyard](https://github.com/guptap504/agentyard), one folder each
 | [posthog](posthog/posthog.lua) | Product analytics, insights, feature flags and experiments in PostHog *(MCP)* |
 | [sentry](sentry/sentry.lua) | Issues, stack traces, releases, alerts and performance data in Sentry *(MCP)* |
 | [sharepoint](microsoft/sharepoint/sharepoint.lua) | Find sites, read and write files in libraries, read and change list items *(stand-in tested only)* |
-| [slack](slack/slack.lua) | Channels, messages and threads in Slack: read, search, post, reply and react *(stand-in tested only)* |
+| [slack](slack/slack.lua) | Channels, messages and threads in Slack: read, search, post, reply and react, and chat with agents *(api = 5, stand-in tested only)* |
 | [stripe](stripe/stripe.lua) | Customers, payments, invoices, products and subscriptions in Stripe *(MCP)* |
 | [supabase](supabase/supabase.lua) | Projects, Postgres databases, migrations, edge functions and logs on Supabase *(MCP)* |
 | [teams](microsoft/teams/teams.lua) | Read teams, channels and chats, search messages, post and reply *(stand-in tested only)* |
-| [telegram](telegram/telegram.lua) | Send, reply, edit and delete messages, send photos, look up bot and chat info *(tools stand-in tested only)*, and chat with agents *(api = 4)* |
+| [telegram](telegram/telegram.lua) | Send, reply, edit and delete messages, send photos, look up bot and chat info *(tools stand-in tested only)*, and chat with agents *(api = 5)* |
 | [todoist](todoist/todoist.lua) | Tasks, projects and labels in Todoist *(MCP)* |
 | [vercel](vercel/vercel.lua) | Projects, deployments, domains and logs on Vercel *(MCP)* |
 | [webflow](webflow/webflow.lua) | Sites, CMS collections, items and pages in Webflow *(MCP)* |
 | [zapier](zapier/zapier.lua) | Connected apps and actions configured in Zapier MCP *(MCP)* |
 
-*Note: plugins marked **MCP** require agentyard v0.12.2 or newer (their OAuth/discovery endpoints were probed live; GitHub and Notion were tested end-to-end). Telegram requires `api = 4` (`path` in `key` and `chat = "telegram"`). The four Microsoft 365 Lua plugins, Slack, Discord, and Telegram's tools have been tested against stand-in servers only (Telegram chat with agents has been tested live).*
+*Note: plugins marked **MCP** require agentyard v0.12.2 or newer (their OAuth/discovery endpoints were probed live; GitHub and Notion were tested end-to-end). Discord, Slack, and Telegram include `chat { … }` to write to your agents and require `api = 5`. The four Microsoft 365 Lua plugins, Discord, Slack, and Telegram's tools have been tested against stand-in servers only (Telegram chat with agents has been tested live).*
 
 **To use one**, open **Connectors** in agentyard and choose **Add**—you can make several connectors from one plugin, one per login. Adding a plugin copies it to `~/.agentyard/connectors`, where you can change it. A newer version here does nothing until you choose **Update**.
 
@@ -60,7 +60,7 @@ The easiest way is with an agent in agentyard (works with any coding agent in it
 4. Try it once on the real service: in agentyard, **Connectors › Add a script…**, sign in, then **Edit › Try it**. Write tools change things for real—made-up answers don't prove the service behaves that way.
 5. Open a pull request, and say what you tried it with.
 
-See [CONNECTORS.md](CONNECTORS.md) for the script reference, MCP server plugins, details of `plugin_check` and `plugin_try`, and writing in the app's editor.
+See [CONNECTORS.md](CONNECTORS.md) for the script reference, `chat { … }` plugins, MCP server plugins, details of `plugin_check` and `plugin_try`, and writing in the app's editor.
 
 What a plugin needs:
 

@@ -114,8 +114,8 @@ func TestPublish(t *testing.T) {
 				t.Errorf("plugin %s folder = %q, want %q", p.Name, p.Folder, wantFolder)
 			}
 			wantAPI := 1
-			if p.Name == "telegram" {
-				wantAPI = 4
+			if p.Name == "telegram" || p.Name == "discord" || p.Name == "slack" {
+				wantAPI = 5
 			}
 			if p.API != wantAPI || p.Connector.MCP != "" {
 				t.Errorf("lua plugin %s api=%d mcp=%q, want api=%d mcp=\"\"", p.Name, p.API, p.Connector.MCP, wantAPI)
@@ -247,36 +247,44 @@ tool { name = "go", access = "read", about = "Does it", run = function() return 
 	}
 }
 
-// TestChatDeclared verifies api = 4 validation rules for chat = "telegram".
+// TestChatDeclared verifies api = 5 chat { … } validation rules (adapted from
+// agentyard internal/connectors/talk_test.go).
 func TestChatDeclared(t *testing.T) {
-	good := `connector { api = 4, name = "bot", about = "Bot", hosts = { "api.telegram.org" }, sign_in = key { path = "/bot{key}" }, chat = "telegram", setup = "Make a bot." }
-tool { name = "go", access = "read", about = "Does it", run = function() return "x" end }`
-	c, err := Load(t.Context(), good)
-	if err != nil || c.API != 4 || c.Chat != ChatTelegram {
+	chatBot := func(more string) string {
+		return `connector { name = "telegram", ` + more + "\n" + `tool { name = "x", about = "x", run = function() return "" end }`
+	}
+	const isBot = `api = 5, hosts = { "api.telegram.org" }, sign_in = key { path = "/bot{key}" } }
+local no = function() end
+chat { open = no, send = no, edit = no, poll = no }`
+
+	c, err := Load(t.Context(), chatBot(isBot))
+	if err != nil || c.Chat != ChatOwn || c.Second != nil {
 		t.Fatalf("%+v %v", c, err)
 	}
-	for name, srcAndWant := range map[string][2]string{
-		"api3":     {strings.Replace(good, "api = 4", "api = 3", 1), "chat needs api = 4"},
-		"service":  {strings.Replace(good, `chat = "telegram"`, `chat = "slack"`, 1), `only over "telegram"`},
-		"no_key":   {strings.Replace(good, `sign_in = key { path = "/bot{key}" }, `, "", 1), "key { … }"},
-		"oauth":    {strings.Replace(good, `key { path = "/bot{key}" }`, `oauth { authorize = "https://a.example/auth", token = "https://a.example/tok" }`, 1), "key { … }"},
-		"bad_host": {strings.Replace(good, `"api.telegram.org"`, `"api.example.com"`, 1), "api.telegram.org"},
+	with := func(chat string) string { return strings.Replace(isBot, "poll = no", chat, 1) }
+	if c, err = Load(t.Context(), chatBot(with(`connect = no, receive = no, start = no, past = no, second = { title = "App key" }`))); err != nil || c.Second == nil || c.Second.Title != "App key" {
+		t.Fatalf("%+v %v", c, err)
+	}
+	// api = 4 scripts still load.
+	if c, err = Load(t.Context(), chatBot(`api = 4, hosts = { "a.example.com" }, sign_in = key {}, chat = "telegram" }`)); err != nil || c.Chat == "" || c.Chat == ChatOwn {
+		t.Fatalf("%+v %v", c, err)
+	}
+	for bad, says := range map[string]string{
+		strings.Replace(isBot, "api = 5", "api = 4", 1):                                        "api = 5",
+		`api = 5, hosts = { "a.example.com" }, sign_in = key {}, chat = "telegram" }`:          "chat { … }",
+		strings.Replace(isBot, `sign_in = key { path = "/bot{key}" }`, "", 1):                  "signs in with key",
+		strings.Replace(isBot, "open = no,", "", 1):                                            "chat has open",
+		with(`connect = no`):                                                                   "receive, start and past",
+		with(`poll = no, connect = no, receive = no, start = no, past = no`):                   "either poll or connect",
+		with(`sing = no, poll = no`):                                                           "can't leave",
+		with(`poll = 3`):                                                                       "poll is a function",
+		with(`poll = no, second = "x"`):                                                        "second is",
+		isBot + "\nchat { open = no, send = no, edit = no, poll = no }":                        "one chat",
+		`api = 5, hosts = { "a.example.com" }, sign_in = key {} }` + "\nfail { text = \"x\" }": "is for the functions of chat",
 	} {
-		if _, err := Load(t.Context(), srcAndWant[0]); err == nil || !strings.Contains(err.Error(), srcAndWant[1]) {
-			t.Errorf("%s: got %v, want %q", name, err, srcAndWant[1])
+		if _, err := Load(t.Context(), chatBot(bad)); err == nil || !strings.Contains(err.Error(), says) {
+			t.Errorf("%s: %v", bad, err)
 		}
-	}
-
-	b, err := os.ReadFile("telegram/telegram.lua")
-	if err != nil {
-		t.Fatal(err)
-	}
-	tg, err := Load(t.Context(), string(b))
-	if err != nil {
-		t.Fatal(err)
-	}
-	if tg.API != 4 || tg.Chat != ChatTelegram || tg.Sign.Kind != SignKey || tg.Sign.Path != "/bot{key}" || len(tg.Hosts) != 1 || tg.Hosts[0] != "api.telegram.org" {
-		t.Fatalf("unexpected telegram connector: %+v", tg)
 	}
 }
 
