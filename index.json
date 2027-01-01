@@ -202,19 +202,20 @@
     {
       "name": "discord",
       "kind": "connector",
-      "api": 1,
+      "api": 5,
       "title": "Discord",
       "about": "Servers, channels and messages in Discord: read, post, reply, react and delete",
       "files": [
         {
           "path": "discord.lua",
-          "sha256": "84dc8503d1adef818a5c0737d98d11029af361e1a66b519c3d30554ab1b9867b",
-          "at": "files/84dc8503d1adef818a5c0737d98d11029af361e1a66b519c3d30554ab1b9867b.lua"
+          "sha256": "0993141c14cdcb0fd704998a0dd5376129e78b7e1f759ac2d7fceeae06855e4f",
+          "at": "files/0993141c14cdcb0fd704998a0dd5376129e78b7e1f759ac2d7fceeae06855e4f.lua"
         }
       ],
       "connector": {
         "hosts": [
-          "discord.com"
+          "discord.com",
+          "*.discord.gg"
         ],
         "sign_in": "key",
         "tools": [
@@ -1085,19 +1086,20 @@
     {
       "name": "slack",
       "kind": "connector",
-      "api": 1,
+      "api": 5,
       "title": "Slack",
-      "about": "Channels, messages and threads in Slack: read, search, post, reply and react",
+      "about": "Channels, messages, threads, search, and chatting with agents in Slack",
       "files": [
         {
           "path": "slack.lua",
-          "sha256": "9ebab2970c0b1aec762edca7753dfaa0d5a423414273eeb0744efeaa1f2b013b",
-          "at": "files/9ebab2970c0b1aec762edca7753dfaa0d5a423414273eeb0744efeaa1f2b013b.lua"
+          "sha256": "ae5b8033c4f380b9127de2020681604e9a30a613f18597db139bceac955f955b",
+          "at": "files/ae5b8033c4f380b9127de2020681604e9a30a613f18597db139bceac955f955b.lua"
         }
       ],
       "connector": {
         "hosts": [
-          "slack.com"
+          "slack.com",
+          "*.slack.com"
         ],
         "sign_in": "key",
         "tools": [
@@ -1248,14 +1250,14 @@
     {
       "name": "telegram",
       "kind": "connector",
-      "api": 4,
+      "api": 5,
       "title": "Telegram",
       "about": "Bots and chats in Telegram: send, reply, edit and delete messages, send photos, look up bot and chat info",
       "files": [
         {
           "path": "telegram.lua",
-          "sha256": "5bd5c5f2ff86013eba879188c16f8d80e069155c3314c2d2225b68d8c09c9d53",
-          "at": "files/5bd5c5f2ff86013eba879188c16f8d80e069155c3314c2d2225b68d8c09c9d53.lua"
+          "sha256": "244f48d55f78cd2946ff132c5c3fff4f44584ec0643ea065c45b0613d4cdebd1",
+          "at": "files/244f48d55f78cd2946ff132c5c3fff4f44584ec0643ea065c45b0613d4cdebd1.lua"
         }
       ],
       "connector": {
