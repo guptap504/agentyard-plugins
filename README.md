@@ -40,12 +40,13 @@ Plugins for [agentyard](https://github.com/guptap504/agentyard), one folder each
 | [stripe](stripe/stripe.lua) | Customers, payments, invoices, products and subscriptions in Stripe *(MCP)* |
 | [supabase](supabase/supabase.lua) | Projects, Postgres databases, migrations, edge functions and logs on Supabase *(MCP)* |
 | [teams](microsoft/teams/teams.lua) | Read teams, channels and chats, search messages, post and reply *(stand-in tested only)* |
+| [telegram](telegram/telegram.lua) | Send, reply, edit and delete messages, send photos, look up bot and chat info *(needs v0.12.5+, stand-in tested only)* |
 | [todoist](todoist/todoist.lua) | Tasks, projects and labels in Todoist *(MCP)* |
 | [vercel](vercel/vercel.lua) | Projects, deployments, domains and logs on Vercel *(MCP)* |
 | [webflow](webflow/webflow.lua) | Sites, CMS collections, items and pages in Webflow *(MCP)* |
 | [zapier](zapier/zapier.lua) | Connected apps and actions configured in Zapier MCP *(MCP)* |
 
-*Note: plugins marked **MCP** require agentyard v0.12.2 or newer (their OAuth/discovery endpoints were probed live; GitHub and Notion were tested end-to-end). The four Microsoft 365 Lua plugins, Slack, and Discord have been tested against stand-in servers only.*
+*Note: plugins marked **MCP** require agentyard v0.12.2 or newer (their OAuth/discovery endpoints were probed live; GitHub and Notion were tested end-to-end). Telegram requires agentyard v0.12.5 or newer (`api = 3`, key in path). The four Microsoft 365 Lua plugins, Slack, Discord, and Telegram have been tested against stand-in servers only.*
 
 **To use one**, open **Connectors** in agentyard and choose **Add**—you can make several connectors from one plugin, one per login. Adding a plugin copies it to `~/.agentyard/connectors`, where you can change it. A newer version here does nothing until you choose **Update**.
 

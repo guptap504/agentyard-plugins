@@ -1,6 +1,6 @@
 // Support types and helpers bridging agentyard's runtime files (synced from
-// guptap504/agentyard@v0.12.2, 83a10fb975393f5935409f46d4b9c0321adf4aa2) for
-// standalone validation, publishing, and testing in this repository.
+// guptap504/agentyard@9d726525, api = 3) for standalone validation, publishing,
+// and testing in this repository.
 package main
 
 import (
@@ -76,13 +76,12 @@ func (c *Connector) Call(ctx context.Context, client *http.Client, token, tool s
 	if err != nil {
 		return "", err
 	}
-	header, prefix := "Authorization", "Bearer "
-	if c.Sign.Kind == SignKey {
-		header, prefix = c.Sign.Header, c.Sign.Prefix
-	}
-	auth := func(r *http.Request) error { r.Header.Set(header, prefix+token); return nil }
-	if c.Sign.Kind == SignNone {
-		auth = nil
+	var auth func(*http.Request) error
+	switch c.Sign.Kind {
+	case SignKey:
+		auth = func(r *http.Request) error { c.Sign.put(r, token); return nil }
+	case SignOAuth:
+		auth = func(r *http.Request) error { r.Header.Set("Authorization", "Bearer "+token); return nil }
 	}
 	x, err := newRun(ctx, &caller{c: c, tool: t, client: client, auth: auth, secret: []string{token}})
 	if err != nil {

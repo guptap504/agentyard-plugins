@@ -939,3 +939,90 @@ func TestDiscord(t *testing.T) {
 	callJSON(t, c, client, "disc-tok", "react", map[string]any{"channel": "200", "channel_name": "general", "message": "300", "emoji": "👍"})
 	callJSON(t, c, client, "disc-tok", "delete_message", map[string]any{"channel": "200", "channel_name": "general", "message": "300", "text": "Hello Discord"})
 }
+
+func TestTelegram(t *testing.T) {
+	c := loadPlugin(t, "telegram")
+	const tok = "123456:ABC-DEF1234"
+	var mutated bool
+	var calls int
+	client := standIn(t, func(w http.ResponseWriter, r *http.Request) {
+		calls++
+		if r.Header.Get("X-Host") != "api.telegram.org" || r.Header.Get("Authorization") != "" {
+			w.WriteHeader(401)
+			return
+		}
+		method, ok := strings.CutPrefix(r.URL.Path, "/bot"+tok+"/")
+		if !ok {
+			w.WriteHeader(404)
+			return
+		}
+		switch {
+		case r.Method == "GET" && method == "getMe":
+			writeJSON(w, map[string]any{"ok": true, "result": map[string]any{"id": 99, "first_name": "YardBot", "username": "yard_bot"}})
+		case r.Method == "GET" && method == "getChat":
+			cid := r.URL.Query().Get("chat_id")
+			if cid == "-100999" {
+				w.WriteHeader(400)
+				writeJSON(w, map[string]any{"ok": false, "description": "Bad Request: chat not found " + tok})
+				return
+			}
+			writeJSON(w, map[string]any{"ok": true, "result": map[string]any{
+				"id": -1001234, "type": "supergroup", "title": "Alerts", "description": "Ops alerts",
+			}})
+		case r.Method == "POST" && method == "sendMessage":
+			mutated = true
+			m := readJSONBody(t, r)
+			if m["text"] != "Deploy done" {
+				t.Errorf("text = %v", m["text"])
+			}
+			writeJSON(w, map[string]any{"ok": true, "result": map[string]any{"message_id": 42, "chat": map[string]any{"id": -1001234}}})
+		case r.Method == "POST" && method == "sendPhoto":
+			mutated = true
+			writeJSON(w, map[string]any{"ok": true, "result": map[string]any{"message_id": 43, "chat": map[string]any{"id": -1001234}}})
+		case r.Method == "POST" && method == "editMessageText":
+			mutated = true
+			writeJSON(w, map[string]any{"ok": true, "result": map[string]any{"message_id": 42, "chat": map[string]any{"id": -1001234}}})
+		case r.Method == "POST" && method == "deleteMessage":
+			mutated = true
+			writeJSON(w, map[string]any{"ok": true, "result": true})
+		default:
+			t.Errorf("unexpected %s %s", r.Method, method)
+			w.WriteHeader(404)
+		}
+	})
+
+	out := callJSON(t, c, client, tok, "me", map[string]any{})
+	if !strings.Contains(out, `"username":"@yard_bot"`) || strings.Contains(out, tok) {
+		t.Fatalf("me = %s", out)
+	}
+	out = callJSON(t, c, client, tok, "chat", map[string]any{"chat": "-1001234"})
+	if !strings.Contains(out, `"name":"Alerts"`) {
+		t.Fatalf("chat = %s", out)
+	}
+	msg := callErr(t, c, client, tok, "chat", map[string]any{"chat": "-100999"})
+	if !strings.Contains(msg, "chat not found") || strings.Contains(msg, tok) {
+		t.Fatalf("telegram error = %q (must extract description and hide token)", msg)
+	}
+
+	before := calls
+	callErr(t, c, client, tok, "chat", map[string]any{"chat": "../bad"})
+	callErr(t, c, client, tok, "send_photo", map[string]any{"chat": "-1001234", "chat_name": "Alerts", "photo": "http://insecure.example/a.png"})
+	if calls != before {
+		t.Fatalf("invalid inputs made %d HTTP calls, want 0", calls-before)
+	}
+
+	callErr(t, c, client, tok, "send", map[string]any{"chat": "-1001234", "chat_name": "Wrong", "text": "Deploy done"})
+	if mutated {
+		t.Fatal("send mutated despite wrong chat_name")
+	}
+	out = callJSON(t, c, client, tok, "send", map[string]any{"chat": "-1001234", "chat_name": "Alerts", "text": "Deploy done", "reply_to": 41, "silent": true})
+	if !strings.Contains(out, `"message":42`) {
+		t.Fatalf("send = %s", out)
+	}
+	callJSON(t, c, client, tok, "send_photo", map[string]any{"chat": "-1001234", "chat_name": "Alerts", "photo": "https://example.com/chart.png", "caption": "Metrics"})
+	callJSON(t, c, client, tok, "edit", map[string]any{"chat": "-1001234", "chat_name": "Alerts", "message": 42, "text": "Updated"})
+	out = callJSON(t, c, client, tok, "delete", map[string]any{"chat": "-1001234", "chat_name": "Alerts", "message": 42})
+	if out != "Deleted message 42" {
+		t.Fatalf("delete = %q", out)
+	}
+}

@@ -46,8 +46,8 @@ func TestPublish(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if n != 40 {
-		t.Fatalf("published %d plugins, want 40", n)
+	if n != 41 {
+		t.Fatalf("published %d plugins, want 41", n)
 	}
 	idxBytes, err := os.ReadFile(filepath.Join(out, indexFile))
 	if err != nil {
@@ -76,6 +76,7 @@ func TestPublish(t *testing.T) {
 		"sharepoint":      "microsoft",
 		"slack":           "",
 		"teams":           "microsoft",
+		"telegram":        "",
 	}
 	wantMCP := map[string]string{
 		"airtable":        "",
@@ -112,8 +113,12 @@ func TestPublish(t *testing.T) {
 			if p.Folder != wantFolder {
 				t.Errorf("plugin %s folder = %q, want %q", p.Name, p.Folder, wantFolder)
 			}
-			if p.API != 1 || p.Connector.MCP != "" {
-				t.Errorf("lua plugin %s api=%d mcp=%q, want api=1 mcp=\"\"", p.Name, p.API, p.Connector.MCP)
+			wantAPI := 1
+			if p.Name == "telegram" {
+				wantAPI = 3
+			}
+			if p.API != wantAPI || p.Connector.MCP != "" {
+				t.Errorf("lua plugin %s api=%d mcp=%q, want api=%d mcp=\"\"", p.Name, p.API, p.Connector.MCP, wantAPI)
 			}
 		} else if wantFolder, ok := wantMCP[p.Name]; ok {
 			if p.Folder != wantFolder {
@@ -208,6 +213,37 @@ func TestMCPValidation(t *testing.T) {
 	}
 	if c.API != 2 || len(c.Hosts) != 1 || c.Hosts[0] != "mcp.example.com" {
 		t.Fatalf("unexpected MCP connector: %+v", c)
+	}
+}
+
+// TestKeyInPathDeclared verifies api = 3 validation rules for key { path = ... }
+// (adapted from agentyard internal/connectors/keypath_test.go).
+func TestKeyInPathDeclared(t *testing.T) {
+	good := `connector { api = 3, name = "bot", about = "Bot", hosts = { "api.bot.example" }, sign_in = key { path = "/bot{key}" }, setup = "Make a bot." }
+tool { name = "go", access = "read", about = "Does it", run = function() return "x" end }`
+	c, err := Load(t.Context(), good)
+	if err != nil || c.Sign.Path != "/bot{key}" || c.Sign.Header != "" || c.Sign.Prefix != "" {
+		t.Fatalf("%+v %v", c, err)
+	}
+	if _, err := Load(t.Context(), strings.Replace(good, "api = 3", "api = 2", 1)); err == nil || !strings.Contains(err.Error(), "path needs api = 3") {
+		t.Errorf("api=2 with path: %v", err)
+	}
+	for to, want := range map[string]string{
+		`path = "/bot{key}", header = "X-Key"`: "leave out header",
+		`path = "/bot{key}", prefix = "x"`:     "leave out header",
+		`path = "bot{key}"`:                    "is no path",
+		`path = "/bot"`:                        "is no path",
+		`path = "/{key}/{key}"`:                "is no path",
+		`path = "/bot{key}/"`:                  "is no path",
+		`path = "/bot{key}?x="`:                "is no path",
+		`path = "/b%2F{key}"`:                  "is no path",
+	} {
+		if _, err := Load(t.Context(), strings.Replace(good, `path = "/bot{key}"`, to, 1)); err == nil || !strings.Contains(err.Error(), want) {
+			t.Errorf("%s: got %v, want %q", to, err, want)
+		}
+	}
+	if _, err := Load(t.Context(), `connector { api = 3, name = "x", mcp = "https://x.example/mcp", sign_in = key { path = "/{key}" } }`); err == nil || !strings.Contains(err.Error(), "in a header") {
+		t.Errorf("mcp with path: %v", err)
 	}
 }
 

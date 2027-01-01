@@ -1,4 +1,4 @@
-// Synced from guptap504/agentyard@v0.12.2 (83a10fb975393f5935409f46d4b9c0321adf4aa2, internal/connectors/lua.go).
+// Synced from guptap504/agentyard@9d726525 (api = 3, internal/connectors/lua.go).
 package main
 
 import (
@@ -194,7 +194,7 @@ func (x *run) limited(fn func(*rt.Thread) error) (err error) {
 			err = fmt.Errorf("the script broke: %.300v", p)
 		}
 		if err != nil {
-			err = errors.New(x.hide(clip(err.Error(), maxErr)))
+			err = errors.New(clip(x.hide(err.Error()), maxErr))
 		}
 	}()
 	th := x.r.MainThread()
@@ -279,11 +279,23 @@ func (x *run) answer(out string) string {
 	return out
 }
 
+const hidden = "[hidden]" // in place of a sign-in
+
+var escapeRE = regexp.MustCompile(`%[0-9A-F]{2}`)
+
 // hide takes the user's sign-in out of a text: a service may say it back.
 func (x *run) hide(s string) string {
 	for _, k := range x.secret {
-		if len(k) >= 6 {
-			s = strings.ReplaceAll(s, k, "[hidden]")
+		if len(k) < 6 {
+			continue
+		}
+		s = strings.ReplaceAll(s, k, hidden)
+		// As it is in an address.
+		for _, e := range []string{url.PathEscape(k), url.QueryEscape(k)} {
+			if e != k {
+				s = strings.ReplaceAll(s, e, hidden)
+				s = strings.ReplaceAll(s, escapeRE.ReplaceAllStringFunc(e, strings.ToLower), hidden)
+			}
 		}
 	}
 	return s
@@ -412,7 +424,7 @@ func fields(what string, args []rt.Value, names ...string) (map[string]any, erro
 // signer is key { … } and oauth { … }.
 func signer(kind string) func([]rt.Value) ([]rt.Value, error) {
 	return func(args []rt.Value) ([]rt.Value, error) {
-		names := []string{"header", "prefix"}
+		names := []string{"header", "prefix", "path"}
 		if kind == SignOAuth {
 			names = []string{"authorize", "token", "scopes", "params", "register"}
 		}
@@ -424,7 +436,7 @@ func signer(kind string) func([]rt.Value) ([]rt.Value, error) {
 		if l, ok := m["scopes"].(map[string]any); ok && len(l) == 0 {
 			delete(m, "scopes") // an empty table
 		}
-		if kind == SignKey && m["header"] == nil {
+		if kind == SignKey && m["header"] == nil && m["path"] == nil {
 			m["header"] = "Authorization"
 			if m["prefix"] == nil {
 				m["prefix"] = "Bearer "
@@ -466,6 +478,14 @@ var errNoCalls = errors.New("a script calls its service in a tool's run, not whi
 // body = "…" }): the answer, decoded if it's JSON, and { status, headers }.
 // An answer that isn't a success is an error.
 func (x *run) http(method string, args []rt.Value) ([]rt.Value, error) {
+	out, err := x.request(method, args)
+	if err != nil {
+		err = errors.New(x.hide(err.Error())) // the script can read it: pcall
+	}
+	return out, err
+}
+
+func (x *run) request(method string, args []rt.Value) ([]rt.Value, error) {
 	if x.client == nil {
 		return nil, errNoCalls
 	}
@@ -542,6 +562,12 @@ func (x *run) http(method string, args []rt.Value) ([]rt.Value, error) {
 		if req.Method != http.MethodGet && !x.tool.Write && !x.tool.Posts {
 			return errors.New("a redirect that would change something")
 		}
+		if x.c.Sign.Path != "" {
+			req.Header.Del("Referer") // the address it was sent from, with the key in it
+			if at := req.URL.String(); req.URL.Host != via[0].URL.Host && x.hide(at) != at {
+				return errors.New("a redirect that gives the key to another host")
+			}
+		}
 		return x.c.allows(req.URL)
 	}
 	if x.auth != nil {
@@ -549,6 +575,7 @@ func (x *run) http(method string, args []rt.Value) ([]rt.Value, error) {
 			return nil, err
 		}
 	}
+	at = req.URL.String() // as it's sent: note hides the key
 	began := time.Now()
 	res, err := client.Do(req)
 	if err != nil {
@@ -559,18 +586,19 @@ func (x *run) http(method string, args []rt.Value) ([]rt.Value, error) {
 		if errors.As(err, &ue) {
 			err = ue.Err // without the address, which may have a key in its query
 		}
-		x.note(Request{Method: method, Address: u.String(), Error: err.Error()}, began, nil)
+		x.note(Request{Method: method, Address: at, Error: err.Error()}, began, nil)
 		return nil, fmt.Errorf("%s: %v", u.Host, err)
 	}
 	defer res.Body.Close()
 	b, err := io.ReadAll(io.LimitReader(res.Body, maxAnswer+1))
-	x.note(Request{Method: method, Address: u.String(), Status: res.StatusCode}, began, b)
+	x.note(Request{Method: method, Address: at, Status: res.StatusCode}, began, b)
 	if err != nil {
 		return nil, fmt.Errorf("%s: %v", u.Host, err)
 	}
 	if len(b) > maxAnswer {
 		return nil, fmt.Errorf("%s answered with over %d MB", u.Host, maxAnswer>>20)
 	}
+	b = []byte(x.hide(string(b))) // from the script too
 	if res.StatusCode >= 300 {
 		return nil, fmt.Errorf("%s answered %s: %s", u.Host, res.Status, why(b))
 	}
@@ -582,7 +610,7 @@ func (x *run) http(method string, args []rt.Value) ([]rt.Value, error) {
 	}
 	headers := map[string]any{}
 	for k := range res.Header {
-		headers[strings.ToLower(k)] = res.Header.Get(k)
+		headers[strings.ToLower(k)] = x.hide(res.Header.Get(k))
 	}
 	delete(headers, "set-cookie")
 	return []rt.Value{x.toLua(got), x.toLua(map[string]any{"status": int64(res.StatusCode), "headers": headers})}, nil
