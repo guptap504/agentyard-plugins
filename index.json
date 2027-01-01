@@ -1248,14 +1248,14 @@
     {
       "name": "telegram",
       "kind": "connector",
-      "api": 3,
+      "api": 4,
       "title": "Telegram",
       "about": "Bots and chats in Telegram: send, reply, edit and delete messages, send photos, look up bot and chat info",
       "files": [
         {
           "path": "telegram.lua",
-          "sha256": "fae9b6603c5cf133a82bd5e63948a43b72642b16becdcf564f0a5ddbd0234179",
-          "at": "files/fae9b6603c5cf133a82bd5e63948a43b72642b16becdcf564f0a5ddbd0234179.lua"
+          "sha256": "5bd5c5f2ff86013eba879188c16f8d80e069155c3314c2d2225b68d8c09c9d53",
+          "at": "files/5bd5c5f2ff86013eba879188c16f8d80e069155c3314c2d2225b68d8c09c9d53.lua"
         }
       ],
       "connector": {
